@@ -1,0 +1,91 @@
+<div
+  *appUserPermission="['REPORTGENERATION:FIRSTPAGE:VIEW', 'REPORTGENERATION:RESULTTABLE:VIEW']; operator: 'OR'; isShowNoAccess: true"
+  class="order-detail"
+>
+  <div
+    (click)="onCollapseContainerClick()"
+    *ngIf="isShowSideMenu"
+    [ngClass]="{ collapsed: isSideMenuCollapsed }"
+    class="collapse-container"
+  >
+    <qima-icon
+      [qimaIconName]="qimaIcon.iconName.CHEVRON_LEFT"
+      [qimaIconSize]="qimaIcon.sizeSmall"
+    ></qima-icon>
+  </div>
+  <app-test-assignment-page-container
+    (testAssignmentPageContainerBackTo)="onBackLabelClick()"
+    (testAssignmentPageContainerMultiLinkClick)="onMultiLinkClick($event)"
+    [testAssignmentPageContainerMultiLink]="multiLink"
+    [testAssignmentPageContainerContentHasPadding]="false"
+    [testAssignmentPageContainerEnableEdit]="true"
+    [testAssignmentPageContainerFooterContent]="null"
+    [testAssignmentPageContainerHiddenStatus]="true"
+    [testAssignmentPageContainerIsForTestSetup]="true"
+    [testAssignmentPageContainerIsHiddenRightToolBar]="isOnlyShowContent"
+    [testAssignmentPageContainerIsShowFooter]="false"
+    [testAssignmentPageContainerReportNumber]="testName"
+    [testAssignmentPageContainerShowToolBars]="showToolBars"
+  >
+    <div
+      *ngIf="!isOnlyShowContent"
+      head-number-suffix
+    >
+      <app-type-to-search
+        *appUserPermission="['REPORTGENERATION:FIRSTPAGE:VIEW', 'REPORTGENERATION:RESULTTABLE:VIEW']; operator: 'OR'"
+        (focusin)="onSearchInputFocus()"
+        (focusout)="onSearchInputBlur()"
+        (mouseenter)="onSearchInputMouseEnter()"
+        (mouseleave)="onSearchInputMouseLeave()"
+        (ngModelChange)="onReportNumberInputChange($event)"
+        (typeToSearchOnSelectItem)="onSelectReportNumber($event)"
+        [(ngModel)]="reportNumberSearchValue"
+        [ngClass]="{ collapsed: !isSearchInputActive, expanded: isSearchInputActive }"
+        [typeToSearchDropDownDataSource]="searchReportNumberOptions"
+        [typeToSearchIconLeftName]="qimaIcon.iconName.REPORT_DETAIL"
+        [typeToSearchIsShowRightIcon]="false"
+        [typeToSearchPlaceHolder]="'COMMON.SEARCH_RE_NUM' | translate"
+        class="order-detail__search-input"
+      />
+    </div>
+    <div
+      *ngIf="!isOnlyShowContent"
+      class="ta-container__header__right-content"
+      head-right-content
+    >
+      <app-report-delivery-method-badge
+        [reportDeliveryMethodBadgeMethod]="reportDeliveryMethod"
+        class="order-detail__report-delivery-method-badge"
+      ></app-report-delivery-method-badge>
+    </div>
+    <div content>
+      <div
+        [style.--sidebar-width]="isSideMenuCollapsed ? '0%' : '25%'"
+        class="content"
+      >
+        <div
+          *ngIf="isShowSideMenu"
+          [ngClass]="{ collapsed: isSideMenuCollapsed }"
+          class="content-left"
+        >
+          <div class="side-menu-wrapper">
+            <app-side-menu
+              (sideMenuExtraIconClicked)="onExtraIconClick($event)"
+              (sideMenuItemSelected)="onItemSelected($event)"
+              [appLoading]="isMenuDataLoading"
+              [sideMenuItems]="menuItems"
+              [sideMenuSelectedItemId]="selectedMenuId"
+            ></app-side-menu>
+          </div>
+        </div>
+
+        <div
+          [ngClass]="{ 'full-width': !isShowSideMenu }"
+          class="content-right"
+        >
+          <router-outlet></router-outlet>
+        </div>
+      </div>
+    </div>
+  </app-test-assignment-page-container>
+</div>

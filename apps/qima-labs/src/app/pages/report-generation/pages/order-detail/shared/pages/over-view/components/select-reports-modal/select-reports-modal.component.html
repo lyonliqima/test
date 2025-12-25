@@ -1,0 +1,65 @@
+<div
+  [appLoading]="isLoading"
+  class="select-reports-modal"
+>
+  <!-- Header with close button -->
+  <qima-button-icon
+    (qimaButtonIconClick)="closeDialog()"
+    [qimaButtonIconName]="qimaIcon.iconName.CLOSE"
+    [qimaButtonIconStyle]="qimaButton.buttonIconStyle.TERTIARY"
+    class="close-button"
+  ></qima-button-icon>
+
+  <!-- Title -->
+  <div class="modal-title">
+    {{ dialogData?.title || 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.SEND_REPORTS' | translate }}
+  </div>
+
+  <!-- Report list -->
+  <div class="report-list-container">
+    <!-- Table header -->
+    <div class="report-list-header">
+      <div class="header-checkbox">
+        <qima-input-checkbox
+          (qimaInputCheckboxClick)="onHeaderCheckboxClick()"
+          [ngModel]="headerCheckboxState"
+        ></qima-input-checkbox>
+      </div>
+      <div class="header-label">
+        <span class="header-text">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.REPORT_NAME' | translate }}</span>
+      </div>
+    </div>
+
+    <!-- Report items -->
+    <div class="report-list">
+      @for (item of reportItems; track item.report.id; let i = $index) {
+        <div
+          (click)="onReportCheckboxClick(i)"
+          class="report-item"
+        >
+          <div class="item-checkbox">
+            <qima-input-checkbox [ngModel]="item.checked"></qima-input-checkbox>
+          </div>
+          <div class="item-label">{{ item.report.reportName }}</div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Footer buttons -->
+  <div class="modal-footer">
+    <qima-button
+      (qimaButtonClick)="onCancel()"
+      [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+    ></qima-button>
+    <qima-button
+      (qimaButtonClick)="onNext()"
+      [qimaButtonIsDisabled]="isNextDisabled"
+      [qimaButtonLabel]="'COMMON.NEXT' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+    ></qima-button>
+  </div>
+</div>

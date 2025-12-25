@@ -1,0 +1,167 @@
+<div
+  [appLoading]="isLoading"
+  class="upload-result-table-file-container"
+>
+  @if (actionButtons.length) {
+    <app-test-page-header
+      [testPageHeaderParent]="this"
+      [testPageHeaderActions]="actionButtons"
+      [testPageHeaderOrderId]="orderId"
+      [testPageHeaderOrderTestId]="orderTestId"
+      [testPageHeaderReportIds]="reportIds"
+    ></app-test-page-header>
+  }
+  <app-tg-tabs
+    (tgTabsQimaTabClick)="onTabClick($event.tab, $event.index)"
+    [tgTabsData]="tabsData"
+  ></app-tg-tabs>
+  <div class="card-container">
+    <div class="head">
+      <div class="left">
+        <div class="icon-label">
+          <img
+            [src]="testInfoIcon"
+            alt=""
+          />
+          <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.TEST_INFO' | translate }}</span>
+        </div>
+      </div>
+
+      <div class="right">
+        <qima-button
+          *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+          (qimaButtonClick)="onEditClick()"
+          [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+          [qimaButtonLabel]="'COMMON.EDIT' | translate"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+        ></qima-button>
+      </div>
+    </div>
+
+    <div class="card-container-content">
+      <div class="tab-content">
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.NUMBER_OF_TESTS' | translate }}</span>
+          <span class="value"> {{ detailData?.invoiceNumberOfTest || '--' }} </span>
+        </div>
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.NUMBER_OF_FREE_OF_CHARGE' | translate }}</span>
+          <span class="value"> {{ detailData?.invoiceNumberOfFoc || '--' }} </span>
+        </div>
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_REPORTING_NAME' | translate }}</span>
+          <span class="value"> {{ detailData?.testReportingName || '--' }} </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="head">
+      <div class="left">
+        <div class="icon-label">
+          <img [src]="reportAllocationIcon" />
+          <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.REPORT_ALLOCATION' | translate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-container-content">
+      <div class="tab-content">
+        <div
+          *ngIf="hasAttachments"
+          class="attachments-container"
+        >
+          @for (attachment of currentValue?.attachments; track $index) {
+            <app-attachment-file-display
+              (attachmentFileDisplayDownloadClick)="downloadAttachment($index)"
+              [attachmentFileDisplayFileName]="attachment.fileName"
+              [attachmentFileDisplayFileId]="attachment.fileId"
+              [attachmentFileDisplayIsDisabled]="isCurrentReportLocked"
+              [attachmentFileDisplayShowDeleteButton]="false"
+            ></app-attachment-file-display>
+          }
+        </div>
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.SUBCONTRACT' | translate }}</span>
+          <span class="value"> {{ currentValue?.subContract ? ('COMMON.YES' | translate) : ('COMMON.NO' | translate) || '--' }} </span>
+        </div>
+
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.TEST_RESULT' | translate }}</span>
+          <span class="value"> {{ currentValue?.testResultText || '--' }} </span>
+        </div>
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.TEST_POINT' | translate }}</span>
+          <span class="value multi-line">
+            @if (currentValue?.reportTestPointList?.length) {
+              <app-department-array-label
+                [departmentArrayLabelData]="testPointLabel"
+                [departmentArrayLabelIsDropdownStyle]="true"
+                [departmentArrayLabelMaxDisplayTags]="3"
+              ></app-department-array-label>
+            } @else {
+              --
+            }
+          </span>
+        </div>
+        <!-- Subcontract additional fields - only show when subContract is true -->
+        @if (currentValue?.subContract) {
+          <div class="item-file">
+            <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.APPENDIX_STATEMENT' | translate }}</span>
+            <span
+              class="value"
+              [innerHTML]="(currentValue?.appendixStatementText | replace: '\n' : '<br>') || '--'"
+            >
+            </span>
+          </div>
+          <div class="item-file">
+            <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.NAME_OF_SUBCONTRACT_LAB_INFORMATION' | translate }}</span>
+            <span class="value"> {{ currentValue?.nameOfSubContractLab || '--' }} </span>
+          </div>
+          <div class="item-file">
+            <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.SUBCONTRACT_REPORT_NUMBER' | translate }}</span>
+            <span
+              class="value"
+              [innerHTML]="(currentValue?.subContractReportNumber | replace: '\n' : '<br>') || '--'"
+            ></span>
+          </div>
+        }
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_STATEMENT' | translate }}</span>
+          <span
+            class="value"
+            [appLineClampRows]="3"
+            appLineClamp
+            qimaTooltip
+            [qimaTooltipText]="disclaimerText"
+            [innerHTML]="disclaimerText || '--'"
+          ></span>
+        </div>
+
+        <div class="item-file">
+          <span class="title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT' | translate }}</span>
+          <span
+            class="value"
+            [appLineClampRows]="3"
+            appLineClamp
+            qimaTooltip
+            [qimaTooltipText]="transferResultText"
+            [innerHTML]="transferResultText || '--'"
+          ></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-container">
+    <app-photo-manage
+      (photoManageAfterSave)="afterSave()"
+      [photoManageTestIdInModal]="testIdInModal"
+      [photoManageAimsOrderId]="menuData?.aimsOrderId || ''"
+      [photoManageData]="currentValue?.reportSectionPhotoList || []"
+      [photoManageOrderId]="orderId"
+      [photoManageReportId]="currentValue?.id || ''"
+      [photoManageTestId]="testId"
+      [photoManageIsShowManageButton]="!isCurrentReportLocked"
+    ></app-photo-manage>
+  </div>
+</div>

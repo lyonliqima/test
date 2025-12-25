@@ -1,0 +1,137 @@
+<div
+  [style.width]="modalWidth"
+  class="last-approval-modal-wrapper"
+>
+  <app-dialog-common [dialogCommonTitle]="modalTitle | translate">
+    <div class="last-approval-modal content">
+      <!-- Header Section -->
+      <div
+        class="header-section"
+        [ngClass]="overallStatusClass"
+      >
+        <div class="header-content">
+          <!--          <h2 class="title">{{ processedData.title | translate }}</h2>-->
+          <div class="status-indicator">
+            @if (isChangeState) {
+              <app-specific-form-control
+                class="test-result-dropdown"
+                (specificFormControlSelectionChange)="onTestResultSelectionChange($event)"
+                [specificFormControlFormGroup]="testResultFormGroup"
+                [specificFormControlIsShowOptional]="false"
+                [specificFormControlItem]="testResultObject"
+              ></app-specific-form-control>
+            } @else {
+              <div
+                *ngIf="!data.hasConflictResult"
+                class="status-icon-container"
+              >
+                <img
+                  *ngIf="overallResultMap[processedData.overallResult] === 'pass'"
+                  [src]="successIcon"
+                  alt="success"
+                />
+                <img
+                  *ngIf="overallResultMap[processedData.overallResult] === 'fail'"
+                  [src]="errorIcon"
+                  alt="error"
+                />
+              </div>
+              <span class="status-text">
+                {{ processedData.overallResult }}
+              </span>
+              <qima-button
+                *ngIf="isShowReviseButton"
+                (qimaButtonClick)="changeState()"
+                [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+                [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST_APPROVAL.REVISE_RESULT' | translate"
+                [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+              ></qima-button>
+            }
+          </div>
+        </div>
+      </div>
+      @if (data.hasConflictResult) {
+        <div class="conflict-result">
+          <qima-icon
+            [qimaIconName]="qimaIcon.iconName.ALERT"
+            class="conflict-result-icon"
+          ></qima-icon>
+          <span class="conflict-result-text">{{ data.conflictResultDetail || '--' }}</span>
+        </div>
+      }
+
+      <!-- Table Section -->
+      <div class="table-section">
+        <table class="approval-table">
+          <thead>
+            <tr>
+              <th class="header-test">
+                <span class="header-label">{{ 'QIMA-LABS.TEST_SET_UP.TEST' | translate }}</span>
+              </th>
+              <th class="header-rating">
+                <span class="header-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST_APPROVAL.RATING' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of processedData.testGroups; track group.groupName) {
+              <!-- Group Header Row -->
+              <tr class="group-header-row">
+                <td
+                  colspan="2"
+                  class="group-header"
+                >
+                  <span class="group-name">{{ group.groupName }}</span>
+                </td>
+              </tr>
+
+              <!-- Group Data Rows -->
+              @for (testItem of group.tests; track testItem.test) {
+                <tr class="data-row">
+                  <td class="cell-test">
+                    <span
+                      class="test-text"
+                      [ngClass]="testItem.testLinkClass"
+                    >
+                      {{ testItem.test }}
+                    </span>
+                  </td>
+                  <td class="cell-rating">
+                    <div class="status-badge-container">
+                      <span
+                        class="status-badge"
+                        [ngClass]="testItem.ratingClass"
+                      >
+                        {{ testItem.rating }}
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer Section -->
+    <div class="foot-confirm">
+      <qima-button
+        (qimaButtonClick)="close()"
+        [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+        [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+      ></qima-button>
+      <qima-button
+        (qimaButtonClick)="confirm()"
+        [qimaButtonIsDisabled]="isSubmitDisabled"
+        [qimaButtonIsLoading]="isLoading"
+        [qimaButtonLabel]="confirmButtonLabel | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY_SUCCESS"
+        [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+      ></qima-button>
+    </div>
+  </app-dialog-common>
+</div>

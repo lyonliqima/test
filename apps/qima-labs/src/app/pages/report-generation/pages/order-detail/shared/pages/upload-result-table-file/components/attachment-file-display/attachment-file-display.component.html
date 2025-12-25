@@ -1,0 +1,27 @@
+<div class="file-display">
+  <div
+    (click)="onDownloadClick()"
+    class="file-info"
+  >
+    <div class="file-icon-name">
+      <qima-icon
+        [qimaIconName]="qimaIcon.iconName.SPREADSHEET"
+        class="file-icon"
+      ></qima-icon>
+      <span class="file-name">{{ attachmentFileDisplayFileName }}</span>
+    </div>
+  </div>
+  <div
+    *ngIf="shouldShowDeleteButton"
+    class="file-actions"
+  >
+    <qima-button
+      (qimaButtonClick)="onDeleteClick()"
+      [qimaButtonIconName]="qimaIcon.iconName.DELETE"
+      [qimaButtonIsDisabled]="isDisabled"
+      [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+      [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY_DESTRUCTIVE"
+      class="delete-button"
+    ></qima-button>
+  </div>
+</div>

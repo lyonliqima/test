@@ -1,0 +1,65 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.file-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: qima-pixels-to-em($qima-spacing-xs) qima-pixels-to-em($qima-spacing-s);
+  border: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+  border-radius: qima-pixels-to-em(8px);
+  gap: qima-pixels-to-em($qima-spacing-s);
+  transition: 200ms ease;
+
+  &:hover {
+    cursor: pointer;
+    background-color: $qima-color-pool-050;
+    box-shadow: 0 qima-pixels-to-em(4) qima-pixels-to-em(20) 0 rgba(25, 25, 25, 15%);
+  }
+
+  .file-info {
+    display: flex;
+    align-items: center;
+    gap: qima-pixels-to-em($qima-spacing-m);
+    flex: 1;
+    cursor: pointer;
+    transition: background-color 200ms ease;
+
+    .file-icon-name {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+      min-width: 0;
+      flex: 1;
+
+      .file-icon {
+        color: $qima-color-kiwi-500;
+        flex-shrink: 0;
+      }
+
+      .file-name {
+        @include qima-font(14px);
+
+        font-weight: 600;
+        color: $qima-color-pool-500;
+        text-decoration: underline;
+        text-underline-offset: qima-pixels-to-em($qima-spacing-base, 14);
+        cursor: pointer;
+        word-break: break-all;
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+  }
+
+  .file-actions {
+    border-left: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+    padding-left: qima-pixels-to-em($qima-spacing-xs);
+
+    // stylelint-disable-next-line selector-pseudo-element-no-unknown
+    ::ng-deep .qima-button__icon--left {
+      margin-right: unset;
+    }
+  }
+}

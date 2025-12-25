@@ -1,0 +1,98 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.test-result-setup {
+  @include flex-layout(column, start, center);
+
+  width: 100%;
+  height: 100%;
+  padding: qima-pixels-to-em($qima-spacing-m);
+  background-color: $qima-color-neutral-cloud;
+  box-sizing: border-box;
+
+  &__main {
+    @include flex-layout(column);
+
+    width: 100%;
+    height: 100%;
+    padding: qima-pixels-to-em($qima-spacing-base) qima-pixels-to-em($qima-spacing-m);
+    overflow-y: auto;
+  }
+
+  &-content {
+    @include flex-layout(column, center, center);
+
+    background-color: $qima-color-neutral-white;
+    border-radius: qima-pixels-to-em($qima-spacing-xs);
+    box-shadow: 0 qima-pixels-to-em(2) qima-pixels-to-em(20) 0 rgba(25, 25, 25, 5%);
+    padding: qima-pixels-to-em($qima-spacing-s) qima-pixels-to-em(28) qima-pixels-to-em($qima-spacing-xl) qima-pixels-to-em(20);
+    gap: qima-pixels-to-em($qima-spacing-m);
+    height: 100%;
+
+    .info-button {
+      @include qima-font(14px);
+
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-s, 14);
+      box-sizing: border-box;
+      padding: qima-pixels-to-em($border-radius-spacing-s, 14) qima-pixels-to-em($qima-spacing-m, 14);
+      border-radius: qima-pixels-to-em($border-radius-spacing-xs, 14);
+      background-color: $qima-color-orange-100;
+      color: $qima-color-orange-900;
+      cursor: pointer;
+      transition: 400ms;
+      text-decoration: none;
+      position: relative;
+      top: qima-pixels-to-em(-24, 14);
+
+      &__icon {
+        color: $qima-color-orange-500;
+      }
+
+      .link {
+        text-decoration: underline;
+        text-underline-offset: qima-pixels-to-em(4, 14);
+        color: $qima-color-orange-500;
+      }
+
+      &:hover {
+        background-color: $qima-color-orange-200;
+      }
+    }
+
+    &__no-permission {
+      @include flex-layout(column, center, center);
+
+      width: 100%;
+      height: 100%;
+      text-align: center;
+
+      &__image {
+        margin: 0 0 qima-pixels-to-em($qima-spacing-m);
+        width: qima-pixels-to-em(160);
+      }
+
+      &__title {
+        @include qima-font-in-em(26, 400, normal, 32px);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $qima-color-neutral-carbon;
+        margin-bottom: qima-pixels-to-em($qima-spacing-m, 26);
+      }
+
+      &__description {
+        @include qima-font-in-em(14, 400, normal, 20px);
+        @include flex-layout(row, center, center);
+
+        margin: 0;
+        padding: 0 qima-pixels-to-em(28, 14);
+        color: $qima-color-neutral-seal;
+        text-align: center;
+      }
+    }
+  }
+}

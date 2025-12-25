@@ -1,0 +1,268 @@
+@import 'apps/qima-labs/src/app/pages/report-generation/pages/order-detail/order-detail.component';
+
+.over-view {
+  width: 100%;
+  height: 100%;
+  padding: $normal-padding;
+  box-sizing: border-box;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: qima-pixels-to-em($qima-spacing-m) 0;
+}
+
+.order-id {
+  @include qima-font(14px);
+
+  font-weight: 600;
+  color: $qima-color-pool-600;
+  cursor: pointer;
+  transition: 300ms;
+
+  &:hover {
+    color: $qima-color-pool-900;
+  }
+}
+
+.order-status-section,
+.due-dates-section {
+  margin-bottom: qima-pixels-to-em($qima-spacing-m);
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: qima-pixels-to-em($qima-spacing-xl);
+  margin-bottom: qima-pixels-to-em($qima-spacing-s);
+}
+
+.status-item,
+.due-date-item {
+  min-width: qima-pixels-to-em(200);
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown
+  ::ng-deep .overall-rating {
+    .qima-badge--size-medium {
+      @include qima-height(unset);
+    }
+
+    .qima-badge__label {
+      font-size: qima-pixels-to-em(14) !important;
+      word-break: break-word;
+      white-space: wrap;
+    }
+  }
+}
+
+.status-label {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-seal;
+}
+
+.status-value {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-carbon;
+}
+
+.department-status {
+  width: 100%;
+}
+
+.department-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: qima-pixels-to-em($qima-spacing-base) qima-pixels-to-em(28);
+}
+
+.department-item {
+  display: flex;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+}
+
+.department-label {
+  font-weight: 600;
+  color: $qima-color-neutral-carbon;
+}
+
+.department-value {
+  color: $qima-color-neutral-carbon;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+
+  &.approved::before {
+    background-color: $qima-color-orange-500;
+  }
+
+  &.not-available::before {
+    background-color: $qima-color-neutral-smoke;
+  }
+}
+
+.result-badge {
+  display: inline-flex;
+  padding: 0 qima-pixels-to-em(10);
+  border-radius: qima-pixels-to-em(12);
+
+  &.pass {
+    color: $qima-color-kiwi-500;
+    background-color: $qima-color-kiwi-100;
+    border: qima-pixels-to-em(1) solid $qima-color-kiwi-500;
+  }
+}
+
+.due-dates-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xl);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+  margin-bottom: qima-pixels-to-em($qima-spacing-m);
+}
+
+.send-reports-btn {
+  margin-left: auto;
+}
+
+.section-header-left {
+  display: flex;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+}
+
+.over-view-body {
+  display: flex;
+  flex: 1;
+  margin-top: qima-pixels-to-em(20);
+
+  .left {
+    flex: 1;
+    background-color: $qima-color-neutral-white;
+    margin-top: qima-pixels-to-em(22);
+
+    &.empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .over-view-card {
+      border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+    }
+
+    .section-header {
+      margin-bottom: 0;
+    }
+  }
+
+  .right {
+    margin-left: qima-pixels-to-em($qima-spacing-m);
+    padding: qima-pixels-to-em(20) 0 qima-pixels-to-em(20) qima-pixels-to-em(20);
+    width: qima-pixels-to-em(280);
+    border-left: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+  }
+}
+
+.info-section,
+.member-section {
+  margin-bottom: qima-pixels-to-em($qima-spacing-xl);
+}
+
+.section-icon {
+  color: $qima-color-pool-600;
+}
+
+.section-title {
+  font-weight: 600;
+  color: $qima-color-neutral-carbon;
+}
+
+.info-content {
+  display: flex;
+  flex-direction: column;
+  gap: qima-pixels-to-em($qima-spacing-m);
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-label {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-seal;
+}
+
+.info-value {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-carbon;
+}
+
+.info-value,
+.member-name {
+  word-break: break-all;
+}
+
+.member-content {
+  display: flex;
+  flex-direction: column;
+  gap: qima-pixels-to-em($qima-spacing-m);
+}
+
+.member-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.member-role {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-seal;
+}
+
+.member-name {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-carbon;
+  font-weight: 600;
+}
+
+.member-detail {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-seal;
+  word-break: break-all;
+}
+
+.member-email {
+  color: $qima-color-neutral-seal;
+}
+
+// Override default overlay-panel styles for select reports modal
+// stylelint-disable-next-line selector-pseudo-element-no-unknown
+::ng-deep .select-reports-modal-panel {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}

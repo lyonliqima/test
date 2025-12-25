@@ -1,0 +1,80 @@
+<div class="batch-export-dialog">
+  <div class="batch-export-dialog__header">
+    <h2 class="batch-export-dialog__header__title">
+      {{ 'QIMA-LABS.REPORT_GENERATION.LIST.BATCH_EXPORT_TEST_LIST_TITLE' | translate }}
+    </h2>
+    <qima-icon
+      (click)="onClose()"
+      [qimaIconName]="qimaIcon.iconName.CLOSE"
+      class="batch-export-dialog__header__close"
+    ></qima-icon>
+  </div>
+
+  <div class="batch-export-dialog__content">
+    <div class="batch-export-dialog__content__field">
+      <div class="batch-export-dialog__content__field__label">
+        {{ 'ASSIGNMENT-LIST.FILTER.REPORT_DUE' | translate }}
+      </div>
+      <div class="batch-export-dialog__content__field__control">
+        <div class="batch-export-dialog__content__field__control__date-from-to">
+          <qima-input-date
+            [(ngModel)]="formData.reportDueFrom"
+            (ngModelChange)="onReportDueFromChange($event)"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateHasClearButton]="true"
+            [qimaInputDateMaximum]="formData.reportDueTo"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            class="batch-export-dialog__content__field__control__date-from-to__date-control"
+          ></qima-input-date>
+          <div class="batch-export-dialog__content__field__control__date-from-to__to">
+            {{ 'ASSIGNMENT-LIST.FILTER.TO' | translate }}
+          </div>
+          <qima-input-date
+            [(ngModel)]="formData.reportDueTo"
+            (ngModelChange)="onReportDueToChange($event)"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateMinimum]="formData.reportDueFrom"
+            [qimaInputDateMaximum]="maxReportDueTo"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            class="batch-export-dialog__content__field__control__date-from-to__date-control"
+          ></qima-input-date>
+        </div>
+      </div>
+    </div>
+
+    <div class="batch-export-dialog__content__field">
+      <div class="batch-export-dialog__content__field__label">
+        {{ 'ASSIGNMENT-LIST.FILTER.OFFICE' | translate }}
+      </div>
+      <div class="batch-export-dialog__content__field__control">
+        <app-dropdown-select
+          class="batch-export-dialog__content__field__control__select"
+          [(ngModel)]="formData.office"
+          (ngModelChange)="onMultiselectDone($event)"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.OFFICE-PLACEHOLDER' | translate"
+          [dropdownSelectData]="officeOptions"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="2"
+        ></app-dropdown-select>
+      </div>
+    </div>
+  </div>
+
+  <div class="batch-export-dialog__footer">
+    <qima-button
+      (qimaButtonClick)="onClose()"
+      [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+    ></qima-button>
+    <qima-button
+      (qimaButtonClick)="onSubmit()"
+      [qimaButtonIsDisabled]="isSubmitting"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonLabel]="'COMMON.SUBMIT' | translate"
+    ></qima-button>
+  </div>
+</div>

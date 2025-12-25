@@ -1,0 +1,203 @@
+<div class="report-generation-order-filter">
+  <div
+    class="report-generation-order-filter__items-container"
+    [ngClass]="{ 'report-generation-order-filter__items-container-collapse': isCollapse }"
+  >
+    <!--ReportNumber -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.REPORT_NUMBER' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-type-to-search
+          (ngModelChange)="filterConditionChange($event, 'reportNumber')"
+          [(ngModel)]="queryParams.reportNumber"
+          [appLoadingSize]="24"
+          (typeToSearchOnSelectItem)="onSelectItem($event)"
+          [appLoading]="isQueryReportNumberLoading"
+          [typeToSearchDropDownDataSource]="searchReportNumberOptions"
+          [typeToSearchIsShowRightIcon]="false"
+          [typeToSearchPlaceHolder]="'ASSIGNMENT-LIST.FILTER.TYPE_TO_SEARCH' | translate"
+          data-cy="reportNumber"
+        ></app-type-to-search>
+      </div>
+    </div>
+
+    <!--OFFICE -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.OFFICE' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['office']"
+          (ngModelChange)="onMultiselectDone($event, 'office')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="105"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.OFFICE' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['OFFICE']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- department -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.DEPARTMENT' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['department']"
+          (ngModelChange)="onMultiselectDone($event, 'department')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.DEPARTMENT_HOLDER' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['DEPARTMENT']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- Submitting for -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.SUBMITTING_FOR' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-type-to-search
+          (ngModelChange)="filterConditionChange($event, 'submittingFor')"
+          (typeToSearchOnSelectItem)="getSelectSubmittingFor($event)"
+          [(ngModel)]="queryParams.submittingFor"
+          [typeToSearchIsShowRightIcon]="false"
+          [appLoadingSize]="24"
+          [appLoading]="isQuerySubmittingForLoading"
+          [typeToSearchDropDownDataSource]="submittingForOptions"
+          [typeToSearchOverlayWidth]="300"
+          [typeToSearchPlaceHolder]="'ASSIGNMENT-LIST.FILTER.TYPE_TO_SEARCH' | translate"
+          data-cy="submittingFor"
+        ></app-type-to-search>
+      </div>
+    </div>
+
+    <!-- Submitter -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.SUBMITTER' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-type-to-search
+          (ngModelChange)="filterConditionChange($event, 'submitter')"
+          (typeToSearchOnSelectItem)="getSelectSubmitter($event)"
+          [(ngModel)]="queryParams.submitter"
+          [appLoadingSize]="24"
+          [typeToSearchIsShowRightIcon]="false"
+          [appLoading]="isQuerySubmitterLoading"
+          [typeToSearchDropDownDataSource]="submitterOptions"
+          [typeToSearchOverlayWidth]="300"
+          [typeToSearchPlaceHolder]="'ASSIGNMENT-LIST.FILTER.TYPE_TO_SEARCH' | translate"
+          data-cy="submitter"
+        ></app-type-to-search>
+      </div>
+    </div>
+
+    <!-- Product Reference Number -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.PRODUCT_REFERENCE_NUMBER' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <qima-input-text
+          [(ngModel)]="queryParams.productReference"
+          [qimaInputTextBorder]="qimaInput.inputBorder.NONE"
+          [qimaInputTextHasClearButton]="true"
+          [qimaInputTextPlaceholder]="'ASSIGNMENT-LIST.FILTER.PRODUCT_REFERENCE_NUMBER_HOLDER' | translate"
+          [qimaInputTextSize]="qimaInput.inputSize.MEDIUM"
+          data-cy="productReference"
+        >
+        </qima-input-text>
+      </div>
+    </div>
+
+    <!-- Station -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.STATION' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['station']"
+          (ngModelChange)="onMultiselectDone($event, 'station')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.STATION-HOLDER' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['STATION']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- Order Status -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.ORDER_STATUS' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['orderStatus']"
+          (ngModelChange)="onMultiselectDone($event, 'orderStatus')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.ORDER-STATUS-HOLDER' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['ORDER_STATUS']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- CS -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.CS' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <qima-input-text
+          [(ngModel)]="queryParams.cs"
+          [qimaInputTextBorder]="qimaInput.inputBorder.NONE"
+          [qimaInputTextHasClearButton]="true"
+          [qimaInputTextPlaceholder]="'ASSIGNMENT-LIST.FILTER.CS_HOLDER' | translate"
+          [qimaInputTextSize]="qimaInput.inputSize.MEDIUM"
+          data-cy="cs"
+        ></qima-input-text>
+      </div>
+    </div>
+
+    <!-- PM -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.PM' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <qima-input-text
+          [(ngModel)]="queryParams.pm"
+          [qimaInputTextBorder]="qimaInput.inputBorder.NONE"
+          [qimaInputTextHasClearButton]="true"
+          [qimaInputTextPlaceholder]="'ASSIGNMENT-LIST.FILTER.PM_HOLDER' | translate"
+          [qimaInputTextSize]="qimaInput.inputSize.MEDIUM"
+          data-cy="pm"
+        ></qima-input-text>
+      </div>
+    </div>
+
+    <!-- Report Generation Method -->
+    <div class="report-generation-order-filter__items-container__item">
+      <div class="report-generation-order-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.REPORT_GENERATION_METHOD' | translate }}</div>
+      <div class="report-generation-order-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['reportGenerationMethod']"
+          (ngModelChange)="onMultiselectDone($event, 'reportGenerationMethod')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.REPORT_GENERATION_METHOD_HOLDER' | translate"
+          [dropdownSelectData]="reportGenerationMethodOptions"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+  </div>
+</div>

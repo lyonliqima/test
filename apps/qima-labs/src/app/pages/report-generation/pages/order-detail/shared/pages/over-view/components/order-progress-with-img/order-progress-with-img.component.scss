@@ -1,0 +1,203 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.order-progress-container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: $border-radius-spacing-s;
+  background-color: $qima-color-neutral-cloud;
+  padding-right: qima-pixels-to-em($qima-spacing-l);
+  box-sizing: border-box;
+  min-height: qima-pixels-to-em(100);
+}
+
+.image-preview-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+
+  .image-preview {
+    .thumbnail-list {
+      .thumbnail {
+        position: relative;
+        border: qima-pixels-to-em(4) solid transparent !important;
+        padding: 0 !important;
+
+        img {
+          z-index: 3;
+          position: relative;
+        }
+
+        &::after {
+          content: '';
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          left: 0;
+          top: 0;
+          background-color: #e6e6e6;
+          z-index: 2;
+        }
+      }
+    }
+  }
+}
+
+.order-progress-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: qima-pixels-to-em($qima-spacing-l);
+  padding: qima-pixels-to-em($qima-spacing-s) 0;
+}
+
+.order-status-container {
+  display: flex;
+  flex-direction: column;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+}
+
+.status-label {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-seal;
+  white-space: nowrap;
+}
+
+.status-value {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-carbon;
+}
+
+.progress-container {
+  margin-top: qima-pixels-to-em($qima-spacing-m);
+}
+
+.progress-bar {
+  display: flex;
+  gap: qima-pixels-to-em(4);
+  width: 100%;
+  height: qima-pixels-to-em(8);
+  border-radius: qima-pixels-to-em($qima-border-radius-min);
+  overflow: hidden;
+
+  .progress-segment {
+    flex: 1;
+    height: 100%;
+    background-color: $qima-color-neutral-white;
+    transition: background-color 300ms ease;
+  }
+
+  &.on-hold {
+    .progress-segment.active {
+      background-color: $qima-color-orange-500;
+    }
+  }
+
+  &.validation {
+    .progress-segment.active {
+      background-color: $qima-color-kiwi-200;
+    }
+  }
+
+  &.quotation {
+    .progress-segment.active {
+      background-color: $qima-color-pool-500;
+    }
+  }
+
+  &.testing {
+    .progress-segment.active {
+      background-color: $qima-color-pool-500;
+    }
+  }
+
+  &.reporting {
+    .progress-segment.active {
+      background-color: $qima-color-pool-500;
+    }
+  }
+
+  &.completed {
+    .progress-segment.active {
+      background-color: $qima-color-pool-500;
+    }
+  }
+
+  &.finished {
+    .progress-segment.active {
+      background-color: $qima-color-kiwi-500;
+    }
+  }
+
+  &.canceled {
+    .progress-segment.active {
+      background-color: $qima-color-cherry-200;
+    }
+  }
+
+  &.breathing {
+    .progress-segment.active {
+      opacity: 0.1;
+      animation: breathingGlow 5000ms infinite ease-in-out;
+
+      &:nth-child(1) {
+        animation-delay: 0ms;
+      }
+
+      &:nth-child(2) {
+        animation-delay: 200ms;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 400ms;
+      }
+
+      &:nth-child(4) {
+        animation-delay: 600ms;
+      }
+
+      &:nth-child(5) {
+        animation-delay: 800ms;
+      }
+    }
+  }
+}
+
+@keyframes breathingGlow {
+  0% {
+    opacity: 0.1;
+    box-shadow: 0 0 0 rgba($qima-color-pool-500, 0);
+  }
+
+  25% {
+    opacity: 1;
+    box-shadow: 0 0 qima-pixels-to-em(4) rgba($qima-color-pool-500, 0.4);
+  }
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 qima-pixels-to-em(4) rgba($qima-color-pool-500, 0.4);
+  }
+
+  75% {
+    opacity: 1;
+    box-shadow: 0 0 qima-pixels-to-em(4) rgba($qima-color-pool-500, 0.4);
+  }
+
+  100% {
+    opacity: 0.1;
+    box-shadow: 0 0 0 rgba($qima-color-pool-500, 0);
+  }
+}

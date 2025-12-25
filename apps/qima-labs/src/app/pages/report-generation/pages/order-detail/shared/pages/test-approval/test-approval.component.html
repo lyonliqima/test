@@ -1,0 +1,186 @@
+<div class="test-approval">
+  <!-- Reject History Collapse/Expand Button -->
+  <div
+    *ngIf="currentValue?.approvalStatus === 'REJECTED'"
+    (click)="onToggleRejectHistory()"
+    [ngClass]="{ 'ta-collapsed': isRejectHistoryExpanded }"
+    class="ta-collapse-button"
+  >
+    <qima-icon
+      [qimaIconName]="qimaIcon.iconName.CHEVRON_LEFT"
+      [qimaIconSize]="qimaIcon.sizeSmall"
+    ></qima-icon>
+  </div>
+
+  <div
+    [appLoading]="isLoading"
+    class="test-approval-container"
+  >
+    <div
+      [style.--reject-history-width]="isRejectHistoryExpanded ? '480px' : '0px'"
+      class="ta-content"
+    >
+      <!-- Main Content -->
+      <div class="ta-content-main">
+        <div class="ta-head-title">
+          <span class="ta-title-text">{{ labType + ' -- ' + ('QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST_APPROVAL.PREVIEW_RELATED_REPORT' | translate) }} </span>
+          <app-enum-dot-label [enumDotLabel]="state"></app-enum-dot-label>
+        </div>
+
+        <div class="ta-tabs">
+          <qima-tabs class="ta-scrollbar-small">
+            @for (tab of tabsData; track tab.key) {
+              <qima-tab
+                (qimaTabClick)="onTabClick($index)"
+                [qimaTabIconName]="tab.icon"
+                [qimaTabIsSelected]="tab.isSelected"
+                [qimaTabLabel]="tab.label"
+                [ngClass]="['tab-icon-' + tab.icon]"
+              ></qima-tab>
+            }
+          </qima-tabs>
+        </div>
+
+        <div class="ta-button-group">
+          @if (currentValue?.approvalStatus === 'FINAL_APPROVED') {
+            <qima-button
+              [qimaButtonIconName]="qimaIcon.iconName.TICK_CIRCLE"
+              [qimaButtonLabel]="'QIMA-LABS.TEST_SET_UP.APPROVED' | translate"
+              [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY_SUCCESS"
+            ></qima-button>
+          } @else if (currentValue?.approvalStatus === 'REJECTED') {
+            <qima-button
+              [qimaButtonIconName]="qimaIcon.iconName.CANCEL"
+              [qimaButtonLabel]="'QIMA-LABS.TEST_SET_UP.REJECTED' | translate"
+              [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY_DESTRUCTIVE"
+            ></qima-button>
+          } @else {
+            @if (currentValue?.approvalStatus === 'AWAITING_FINAL_APPROVAL' || currentValue?.approvalStatus === 'AWAITING_RESULT_OR_TECHNICAL_REVIEW') {
+              <div class="action-buttons">
+                <qima-button
+                  *appUserPermission="['REPORTGENERATION:DEPARTMENT:APPROVER']"
+                  (qimaButtonClick)="onRejectClick()"
+                  [qimaButtonIconName]="qimaIcon.iconName.CANCEL"
+                  [qimaButtonIsDisabled]="!currentValue?.approvalStatus || currentValue?.approvalStatus === 'AWAITING_RESULT_OR_TECHNICAL_REVIEW'"
+                  [qimaButtonLabel]="'QIMA-LABS.TEST_SET_UP.REJECT' | translate"
+                  [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY_DESTRUCTIVE"
+                ></qima-button>
+                <qima-button
+                  *appUserPermission="['REPORTGENERATION:DEPARTMENT:APPROVER']"
+                  (qimaButtonClick)="openApproveDialog()"
+                  [qimaButtonIsDisabled]="!currentValue?.approvalStatus || currentValue?.approvalStatus === 'AWAITING_RESULT_OR_TECHNICAL_REVIEW'"
+                  [qimaButtonIconName]="qimaIcon.iconName.TICK_CIRCLE"
+                  [qimaButtonLabel]="'QIMA-LABS.TEST_SET_UP.APPROVE' | translate"
+                  [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY_SUCCESS"
+                ></qima-button>
+              </div>
+            }
+          }
+
+          <qima-divider
+            *ngIf="currentValue?.approvalStatus !== 'REVIEW_FILE_GENERATE_FAILED' && currentValue?.approvalStatus !== 'GENERATING_REVIEW_FILE'"
+            [qimaDividerOrientation]="qimaDivide.orientation.VERTICAL"
+          ></qima-divider>
+
+          @if (
+            currentValue && !!currentValue.wordFileUrl && currentValue?.approvalStatus !== 'GENERATING_REVIEW_FILE' && currentValue.approvalStatus !== 'REVIEW_FILE_GENERATE_FAILED'
+          ) {
+            <div
+              class="ta-button-group__download"
+              *appUserPermission="['REPORTGENERATION:DEPARTMENT:APPROVER']"
+            >
+              <qima-icon
+                [qimaIconName]="qimaIcon.iconName.DOWNLOAD_IMPORT"
+                (click)="onDownload(currentValue.wordFileUrl)"
+              ></qima-icon>
+            </div>
+          }
+
+          @if (
+            (currentValue?.approvalStatus === 'AWAITING_FINAL_APPROVAL' || currentValue?.approvalStatus === 'AWAITING_RESULT_OR_TECHNICAL_REVIEW') &&
+            currentValue?.approvalStatus !== 'GENERATING_REVIEW_FILE' &&
+            currentValue?.approvalStatus !== 'REVIEW_FILE_GENERATE_FAILED'
+          ) {
+            <qima-button-icon
+              *appUserPermission="['REPORTGENERATION:DEPARTMENT:APPROVER']"
+              (qimaButtonIconClick)="onRegenerate()"
+              [qimaButtonIconName]="qimaIcon.iconName.REPEAT"
+              [qimaButtonIconStyle]="qimaButton.buttonIconStyle.SECONDARY"
+              qimaTooltip
+              [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.REGENERATE' | translate"
+            ></qima-button-icon>
+          }
+
+          <div class="ta-text-container">
+            <div class="ta-text-item">
+              <span class="ta-text-item__label">{{ 'TABLE.REPORT_TYPE' | translate }}</span>
+              <span class="ta-text-item__value">{{ currentValue?.reportType || '--' }}</span>
+            </div>
+            <div class="ta-text-item">
+              <span class="ta-text-item__label">{{ 'TABLE.ACCREDITATION' | translate }}</span>
+              <span class="ta-text-item__value">{{ currentValue?.accreditationType || '--' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-content">
+          @if (currentValue?.reportPreviewUrl && currentValue?.approvalStatus !== 'GENERATING_REVIEW_FILE') {
+            <app-image-preview
+              [imagePreviewSizeIncludesBorder]="true"
+              [imagePreviewThumbnailBorderRadius]="'8px'"
+              [imagePreviewThumbnailWidth]="'100%'"
+              [imagePreviewThumbnailHeight]="'100%'"
+              [imagePreviewThumbnailSize]="thumbnailSize"
+              [imagePreviewList]="[
+                {
+                  url: currentValue?.reportPreviewUrl || '',
+                },
+              ]"
+            ></app-image-preview>
+          } @else {
+            @if (currentValue?.approvalStatus === 'GENERATING_REVIEW_FILE') {
+              <app-empty-content
+                [emptyContentImage]="generatingGif"
+                [emptyContentMessage]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.GENERATING' | translate"
+              ></app-empty-content>
+            } @else if (currentValue?.approvalStatus === 'REVIEW_FILE_GENERATE_FAILED') {
+              <div class="failed-container">
+                <app-empty-content
+                  [emptyContentImage]="generationFailedGif"
+                  [emptyContentMessage]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.GENERATION_FAILED' | translate"
+                ></app-empty-content>
+                <qima-button
+                  (qimaButtonClick)="onRegenerate()"
+                  [qimaButtonIsDisabled]="!currentValue?.reportDepartmentId"
+                  [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                  [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.REGENERATE' | translate"
+                >
+                </qima-button>
+              </div>
+            } @else {
+              <app-empty-content
+                [emptyContentImage]="emptyImg"
+                [emptyContentMessage]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.NO_PREVIEW_AVAILABLE' | translate"
+              ></app-empty-content>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Reject History Panel -->
+      <div
+        [ngClass]="{ 'ta-panel-collapsed': !isRejectHistoryExpanded }"
+        class="ta-content-sidebar"
+      >
+        <div class="ta-reject-history-wrapper">
+          <app-reject-history
+            [rejectHistoryParams]="{ reportId: currentValue?.reportId || '', department: currentValue?.department || '' }"
+            [rejectHistoryData]="rejectHistoryData"
+            [isLoading]="isRejectHistoryLoading"
+          >
+          </app-reject-history>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

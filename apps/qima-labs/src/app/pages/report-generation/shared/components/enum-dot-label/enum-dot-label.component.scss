@@ -1,0 +1,21 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.enum-dot-label {
+  .dot-label-container {
+    font-size: qima-pixels-to-em(14) !important;
+  }
+
+  .label {
+    word-break: keep-all;
+    white-space: nowrap;
+  }
+
+  &.text-wrap {
+    .label {
+      word-break: break-word;
+      white-space: break-spaces;
+    }
+  }
+}

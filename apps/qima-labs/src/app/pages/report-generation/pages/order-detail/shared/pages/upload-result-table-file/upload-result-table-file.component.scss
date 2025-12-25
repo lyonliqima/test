@@ -1,0 +1,170 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.upload-result-table-file-container {
+  padding: qima-pixels-to-em(20) qima-pixels-to-em(28);
+  box-sizing: border-box;
+  height: calc(100vh - #{qima-pixels-to-em(133)});
+  background-color: $qima-color-neutral-cloud;
+  display: flex;
+  flex-direction: column;
+  gap: qima-pixels-to-em($qima-spacing-s);
+  overflow: scroll;
+
+  .head-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .name {
+      @include qima-font(16px);
+
+      font-weight: bolder;
+    }
+  }
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown
+  ::ng-deep .qima-tabs {
+    &__header {
+      margin-bottom: 0;
+    }
+  }
+
+  .button-group {
+    display: flex;
+    align-items: center;
+    gap: qima-pixels-to-em($qima-spacing-xs);
+  }
+
+  .card-container {
+    background-color: $qima-color-neutral-white;
+    padding: qima-pixels-to-em(20) qima-pixels-to-em(28);
+    box-sizing: border-box;
+    border-radius: $qima-border-radius-xs;
+
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: qima-pixels-to-em($qima-spacing-xs);
+
+      .icon-label {
+        display: flex;
+        align-items: center;
+        gap: qima-pixels-to-em($qima-spacing-xs);
+
+        .label {
+          @include qima-font(14px);
+
+          font-weight: bolder;
+          color: $qima-color-neutral-carbon;
+        }
+      }
+    }
+
+    &-content {
+      &:not(:last-child) {
+        margin-bottom: qima-pixels-to-em($qima-spacing-m);
+      }
+
+      .tab-content {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: qima-pixels-to-em($qima-spacing-m);
+
+        .attachments-container {
+          grid-column: 1 / -1;
+          display: flex;
+          flex-direction: column;
+          gap: qima-pixels-to-em($qima-spacing-s);
+
+          .file-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: qima-pixels-to-em($qima-spacing-s);
+            border: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+            border-radius: qima-pixels-to-em(8px);
+            gap: qima-pixels-to-em($qima-spacing-s);
+            transition: 200ms ease;
+
+            &:hover {
+              cursor: pointer;
+              background-color: $qima-color-pool-050;
+              box-shadow: 0 qima-pixels-to-em(4) qima-pixels-to-em(20) 0 rgba(25, 25, 25, 15%);
+            }
+
+            .file-info {
+              display: flex;
+              align-items: center;
+              gap: qima-pixels-to-em($qima-spacing-m);
+              flex: 1;
+              cursor: pointer;
+              transition: background-color 200ms ease;
+
+              .file-icon-name {
+                display: flex;
+                align-items: center;
+                gap: qima-pixels-to-em($qima-spacing-xs);
+
+                .file-icon {
+                  color: $qima-color-kiwi-500;
+                }
+
+                .file-name {
+                  @include qima-font(14px);
+
+                  font-weight: 600;
+                  color: $qima-color-pool-500;
+                  text-decoration: underline;
+                  text-underline-offset: qima-pixels-to-em($qima-spacing-base, 14);
+                  cursor: pointer;
+                }
+              }
+            }
+          }
+        }
+
+        .item-file {
+          @include qima-font(14px);
+
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+
+          .title {
+            color: $qima-color-neutral-seal;
+            margin-bottom: qima-pixels-to-em($qima-spacing-xs);
+            flex-shrink: 0;
+          }
+
+          .value {
+            color: $qima-color-neutral-carbon;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            max-width: 100%;
+            min-width: 0;
+
+            &.multi-line {
+              display: -webkit-box;
+              -webkit-line-clamp: 3;
+              -webkit-box-orient: vertical;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+          }
+        }
+
+        .subcontract-fields {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(qima-pixels-to-em(200), 1fr));
+          gap: qima-pixels-to-em($qima-spacing-m);
+          grid-column: 1 / -1;
+          margin-top: qima-pixels-to-em($qima-spacing-xs);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.test-result-table-dialog {
+  width: qima-pixels-to-em(680);
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown
+  ::ng-deep .dialog-header__title {
+    @include qima-font-in-em(22px, 400, normal, 28px);
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    margin-top: qima-pixels-to-em($qima-spacing-m, 14);
+    gap: qima-pixels-to-em(20, 14);
+
+    .template,
+    .preview,
+    .number-container {
+      display: flex;
+      flex-direction: column;
+      gap: qima-pixels-to-em($qima-spacing-base, 14);
+
+      .label {
+        @include qima-font-in-em(14px, 400, normal, 20px);
+
+        color: $qima-color-neutral-seal;
+      }
+
+      .label-value {
+        @include qima-font-in-em(16px, 400, normal, 20px);
+
+        color: $qima-color-neutral-carbon;
+      }
+    }
+
+    // stylelint-disable-next-line selector-pseudo-element-no-unknown
+    ::ng-deep .thumbnail {
+      aspect-ratio: 584/316;
+      border: 2px dashed $qima-color-neutral-pearl !important;
+    }
+  }
+
+  .foot {
+    margin-top: qima-pixels-to-em(20, 14);
+    gap: qima-pixels-to-em($qima-spacing-xs);
+  }
+}

@@ -1,0 +1,342 @@
+<div class="result-general-info dialog">
+  <app-dialog-header (dialogHeaderClose)="close()">
+    <span class="result-general-info__title">
+      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_SECTION' | translate }}
+    </span>
+  </app-dialog-header>
+
+  <div
+    class="result-general-info__container dialog__body"
+    [appLoading]="isLoading"
+  >
+    <form
+      *ngIf="testGeneralInfoForm"
+      [formGroup]="testGeneralInfoForm"
+      class="result-general-info__form"
+    >
+      <div class="result-general-info__section">
+        <div class="result-general-info__form-grid grid-2-1-1">
+          <div class="result-general-info__form-grid">
+            <!-- Number of tests -->
+            <app-form-item
+              class="result-general-info__section-parameter__form-field"
+              [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NUMBER_OF_TESTS' | translate"
+              [formItemControl]="testGeneralInfoForm.controls.invoiceNumberOfTest"
+              [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+              [formItemHasDistance]="false"
+            >
+              <qima-input-number
+                formControlName="invoiceNumberOfTest"
+                [qimaInputNumberIsDisabled]="!isEditMode"
+                [qimaInputNumberSize]="qimaInput.inputSize.LARGE"
+                [qimaInputNumberHasStepperButtons]="true"
+              ></qima-input-number>
+            </app-form-item>
+            <!-- Number of free of charge -->
+            <app-form-item
+              class="result-general-info__section-parameter__form-field"
+              [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NUMBER_OF_FREE_OF_CHARGE' | translate"
+              [formItemControl]="testGeneralInfoForm.controls.invoiceNumberOfFoc"
+              [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+              [formItemHasDistance]="false"
+            >
+              <qima-input-number
+                formControlName="invoiceNumberOfFoc"
+                [qimaInputNumberSize]="qimaInput.inputSize.LARGE"
+                [qimaInputNumberIsDisabled]="!isEditMode"
+                [qimaInputNumberHasStepperButtons]="true"
+              ></qima-input-number>
+            </app-form-item>
+          </div>
+
+          <!-- Sub-contract test point -->
+          <!--TODO: physical ,others  need to hidden  the field-->
+          @if (department !== eDepartmentLabel.PHYSICAL && department !== eDepartmentLabel.OTHERS) {
+            <app-form-item
+              class="result-general-info__section-parameter__form-field"
+              [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SUB_CONTRACT_TEST_POINT' | translate"
+              [formItemControl]="testGeneralInfoForm.controls.subcontractReportTestPointIds"
+              [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+              [formItemHasDistance]="false"
+              [formItemIsOptional]="true"
+            >
+              <app-dropdown-select
+                formControlName="subcontractReportTestPointIds"
+                [dropdownSelectIsDisabled]="!isEditMode"
+                [dropdownSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SUB_CONTRACT_TEST_POINT_PLACEHOLDER' | translate"
+                [dropdownSelectSize]="qimaInput.inputSize.LARGE"
+                [dropdownSelectData]="subContractTestPointOptions"
+                [dropdownSelectShowSearch]="true"
+                [dropdownSelectMaxDisplayTags]="2"
+              ></app-dropdown-select>
+            </app-form-item>
+          }
+          <!-- Sub-contract parameter -->
+          <app-form-item
+            class="result-general-info__section-parameter__form-field"
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SUB_CONTRACT_PARAMETER' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.subContractParameter"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+            [formItemIsOptional]="true"
+          >
+            <app-dropdown-select
+              formControlName="subContractParameter"
+              [dropdownSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SUB_CONTRACT_PARAMETER_PLACEHOLDER' | translate"
+              [dropdownSelectSize]="qimaInput.inputSize.LARGE"
+              [dropdownSelectData]="subContractParameterOptions"
+              [dropdownSelectIsDisabled]="!isEditMode"
+              [dropdownSelectMaxDisplayTags]="2"
+              [dropdownSelectShowSearch]="true"
+            ></app-dropdown-select>
+          </app-form-item>
+        </div>
+      </div>
+
+      <!-- Test Section -->
+      <div class="result-general-info__section">
+        <div class="result-general-info__form-grid grid-1-1">
+          <div class="result-general-info__form-grid">
+            <!-- Test reporting name - Full width -->
+            <app-form-item
+              class="result-general-info__form-field--full-width"
+              [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_REPORTING_NAME' | translate"
+              [formItemControl]="testGeneralInfoForm.controls.testReportingName"
+              [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+              [formItemHasDistance]="false"
+            >
+              <qima-input-text
+                formControlName="testReportingName"
+                [qimaInputTextIsDisabled]="!isEditMode"
+                [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_REPORTING_NAME_PLACEHOLDER' | translate"
+                [qimaInputTextSize]="inputSize.LARGE"
+              ></qima-input-text>
+            </app-form-item>
+          </div>
+          <!-- Test method -->
+          <app-form-item
+            class="result-general-info__form-field"
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_METHOD' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.testMethodIds"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+          >
+            <app-dropdown-select
+              formControlName="testMethodIds"
+              [dropdownSelectIsDisabled]="!isEditMode"
+              [dropdownSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_METHOD_PLACEHOLDER' | translate"
+              [dropdownSelectSize]="qimaInput.inputSize.LARGE"
+              [dropdownSelectData]="optionsMap['TEST_METHOD']"
+              [dropdownSelectShowSearch]="true"
+              [dropdownSelectMaxDisplayTags]="2"
+            ></app-dropdown-select>
+          </app-form-item>
+        </div>
+      </div>
+      <div class="result-general-info__section border-bottom-1">
+        <div class="result-general-info__form-grid grid-1-1">
+          <!-- Simulant -->
+          <app-form-item
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SIMULANT' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.simulantId"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+            [formItemIsOptional]="true"
+          >
+            <qima-input-search-select
+              formControlName="simulantId"
+              [qimaInputSearchSelectIsDisabled]="!isEditMode"
+              [qimaInputSearchSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SIMULANT_PLACEHOLDER' | translate"
+              [qimaInputSearchSelectSize]="qimaInput.inputSize.LARGE"
+            >
+              <qima-menu>
+                <qima-menu-item-text
+                  *ngFor="let simulant of optionsMap['SIMULANT']"
+                  [qimaMenuItemTextLabel]="simulant.name | translate"
+                  [qimaMenuItemTextValue]="simulant.id"
+                ></qima-menu-item-text>
+              </qima-menu>
+            </qima-input-search-select>
+          </app-form-item>
+          <!-- Analytical method -->
+          <app-form-item
+            class="result-general-info__form-field"
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.ANALYTICAL_METHOD' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.testAnalyticalMethodIds"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+            [formItemIsOptional]="true"
+          >
+            <app-dropdown-select
+              formControlName="testAnalyticalMethodIds"
+              [dropdownSelectIsDisabled]="!isEditMode"
+              [dropdownSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.ANALYTICAL_METHOD_PLACEHOLDER' | translate"
+              [dropdownSelectSize]="qimaInput.inputSize.LARGE"
+              [dropdownSelectData]="optionsMap['ANALYTICAL_METHOD']"
+              [dropdownSelectShowSearch]="true"
+              [dropdownSelectMaxDisplayTags]="2"
+            ></app-dropdown-select>
+          </app-form-item>
+        </div>
+      </div>
+      <!-- Test Section -->
+      <div class="result-general-info__section border-bottom-1">
+        <div class="result-general-info__form-grid grid-1-1">
+          <!-- Temperature -->
+          <app-form-item
+            class="result-general-info__form-field"
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEMPERATURE' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.temperatureId"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+            [formItemIsOptional]="true"
+          >
+            <qima-input-search-select
+              formControlName="temperatureId"
+              [qimaInputSearchSelectIsDisabled]="!isEditMode"
+              [qimaInputSearchSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEMPERATURE_PLACEHOLDER' | translate"
+              [qimaInputSearchSelectSize]="qimaInput.inputSize.LARGE"
+            >
+              <qima-menu>
+                <qima-menu-item-text
+                  *ngFor="let temperature of optionsMap['TEMPERATURE']"
+                  [qimaMenuItemTextLabel]="temperature.name | translate"
+                  [qimaMenuItemTextValue]="temperature.id"
+                ></qima-menu-item-text>
+              </qima-menu>
+            </qima-input-search-select>
+          </app-form-item>
+          <!-- Duration -->
+          <app-form-item
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DURATION' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.durationId"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+            [formItemIsOptional]="true"
+          >
+            <qima-input-search-select
+              formControlName="durationId"
+              [qimaInputSearchSelectIsDisabled]="!isEditMode"
+              [qimaInputSearchSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DURATION_PLACEHOLDER' | translate"
+              [qimaInputSearchSelectSize]="qimaInput.inputSize.LARGE"
+            >
+              <qima-menu>
+                <qima-menu-item-text
+                  *ngFor="let duration of optionsMap['DURATION']"
+                  [qimaMenuItemTextLabel]="duration.name | translate"
+                  [qimaMenuItemTextValue]="duration.id"
+                ></qima-menu-item-text>
+              </qima-menu>
+            </qima-input-search-select>
+          </app-form-item>
+        </div>
+      </div>
+
+      <!-- Note and Remark Section -->
+      <div class="result-general-info__section">
+        <div class="result-general-info__form-grid grid-1-1">
+          <!-- Note -->
+          <app-form-item
+            class="result-general-info__form-field"
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NOTE' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.note"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+            [formItemIsOptional]="true"
+          >
+            <qima-input-textarea
+              formControlName="note"
+              [qimaInputTextareaPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NOTE_PLACEHOLDER' | translate"
+              [qimaInputTextareaRows]="3"
+              [qimaInputTextareaMaxLength]="3000"
+              [qimaInputTextareaIsDisabled]="!isEditMode"
+            ></qima-input-textarea>
+            <div class="result-general-info__form-field__file-upload">
+              <qima-input-file-select
+                (qimaInputFileSelectFilesChange)="onNoteFileSelected($event)"
+                [qimaInputFileSelectAccept]="accept"
+                [qimaInputFileSelectIsMultiple]="false"
+                [qimaInputFileSelectIsDisabled]="!isEditMode"
+                [qimaInputFileSelectLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.BROWSE_OR_DRAG_DROP' | translate"
+                class="file-select"
+              ></qima-input-file-select>
+              <div class="file-container">
+                <qima-file
+                  (qimaFileDownload)="onDownloadClick(attachment)"
+                  (qimaFileClick)="onFileClick(attachment)"
+                  (qimaFileRemove)="onRemoveClick('noteAttachments', attachment, fileIndex)"
+                  *ngFor="let attachment of noteAttachments; let fileIndex = index"
+                  [qimaFileIsReadOnly]="!isEditMode"
+                  [qimaFileName]="attachment.fileName"
+                  [qimaFileSize]="0"
+                  [qimaFileUploadedSize]="0"
+                  [qimaFileUrl]="attachment.fileUrl?.originalUrl || ''"
+                ></qima-file>
+              </div>
+            </div>
+          </app-form-item>
+
+          <!-- Remark -->
+          <app-form-item
+            class="result-general-info__form-field"
+            [formItemLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.REMARK' | translate"
+            [formItemControl]="testGeneralInfoForm.controls.remark"
+            [formItemOrientation]="appForm.formItemOrientation.VERTICAL"
+            [formItemHasDistance]="false"
+            [formItemIsOptional]="true"
+          >
+            <qima-input-textarea
+              formControlName="remark"
+              [qimaInputTextareaPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.REMARK_PLACEHOLDER' | translate"
+              [qimaInputTextareaRows]="3"
+              [qimaInputTextareaMaxLength]="3000"
+              [qimaInputTextareaIsDisabled]="!isEditMode"
+            ></qima-input-textarea>
+            <div class="result-general-info__form-field__file-upload">
+              <qima-input-file-select
+                (qimaInputFileSelectFilesChange)="onRemarkFileSelected($event)"
+                [qimaInputFileSelectAccept]="accept"
+                [qimaInputFileSelectIsMultiple]="false"
+                [qimaInputFileSelectIsDisabled]="!isEditMode"
+                [qimaInputFileSelectLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.BROWSE_OR_DRAG_DROP' | translate"
+                class="file-select"
+              ></qima-input-file-select>
+              <div class="file-container">
+                <qima-file
+                  (qimaFileDownload)="onDownloadClick(attachment)"
+                  (qimaFileClick)="onFileClick(attachment)"
+                  (qimaFileRemove)="onRemoveClick('remarkAttachments', attachment, fileIndex)"
+                  *ngFor="let attachment of remarkAttachments; let fileIndex = index"
+                  [qimaFileIsReadOnly]="!isEditMode"
+                  [qimaFileName]="attachment.fileName"
+                  [qimaFileSize]="0"
+                  [qimaFileUploadedSize]="0"
+                  [qimaFileUrl]="attachment.fileUrl?.originalUrl || ''"
+                ></qima-file>
+              </div>
+            </div>
+          </app-form-item>
+        </div>
+      </div>
+    </form>
+  </div>
+  <!-- Dialog Footer -->
+  <div class="result-general-info__footer">
+    <qima-button
+      (qimaButtonClick)="close()"
+      [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+      [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+    ></qima-button>
+    <qima-button
+      (qimaButtonClick)="submit()"
+      [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+      [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+      [qimaButtonIsDisabled]="isLoading"
+      class="qima-mr-xs"
+    ></qima-button>
+  </div>
+</div>

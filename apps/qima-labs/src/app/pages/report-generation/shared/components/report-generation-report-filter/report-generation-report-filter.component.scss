@@ -1,0 +1,111 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.report-generation-report-filter {
+  display: flex;
+
+  &__items-container {
+    $root: &;
+    @include qima-font(12px);
+    @include flex-layout(row, start, start);
+
+    flex-wrap: wrap;
+    gap: qima-pixels-to-em($qima-spacing-xs, 12);
+
+    &-collapse {
+      @include qima-height(qima-pixels-to-em(54, 12));
+
+      padding-right: qima-pixels-to-em($qima-spacing-base);
+      overflow: hidden;
+    }
+
+    &__item {
+      @include qima-font(12px);
+      @include qima-width(qima-pixels-to-em(235, 12));
+      @include flex-layout(column, start, start);
+
+      gap: qima-pixels-to-em($qima-spacing-min, 12);
+      box-sizing: border-box;
+
+      .qima-input-search-select {
+        border: 0 !important;
+      }
+
+      &__label {
+        @include qima-font(13px);
+
+        color: $qima-color-neutral-carbon;
+      }
+
+      &__control {
+        @include flex-layout(row, start, center);
+
+        min-height: qima-font-size-to-em(27, 12);
+        border: solid qima-pixels-to-em(1, 12) $qima-color-neutral-pearl;
+        border-radius: qima-pixels-to-em($border-radius-spacing-xs, 12);
+        width: 100%;
+
+        .qima-input-search-select {
+          box-shadow: none !important;
+        }
+
+        .qima-input-dropdown-select,
+        .qima-input-search-select {
+          @include qima-height(qima-pixels-to-em(27, 12));
+
+          box-shadow: none !important;
+          border: none !important;
+        }
+
+        .multi-dropdown-select {
+          width: 100%;
+
+          .overflow-tag {
+            font-size: unset !important;
+          }
+        }
+
+        .qima-input-select__input {
+          @include qima-font(qima-pixels-to-em(12));
+        }
+
+        &__date-from-to {
+          @include flex-layout(row, between);
+
+          .qima-input-date__calendar-icon {
+            display: none !important;
+          }
+
+          &__date-control {
+            flex: 4;
+          }
+
+          &__to {
+            @include qima-width(qima-pixels-to-em(16, 12));
+            @include flex-layout(row, center, center);
+
+            vertical-align: middle;
+          }
+        }
+      }
+
+      input {
+        font-size: qima-pixels-to-em(12, 12) !important;
+      }
+    }
+  }
+}
+
+.qima-dropdown-multiselect {
+  @include qima-height(qima-pixels-to-em(350));
+}
+
+.dropdown-select-container {
+  min-width: qima-pixels-to-em(230);
+
+  /* rewrite the dropdown-select */
+  .selected-items-wrapper {
+    min-height: qima-pixels-to-em(27) !important;
+  }
+}

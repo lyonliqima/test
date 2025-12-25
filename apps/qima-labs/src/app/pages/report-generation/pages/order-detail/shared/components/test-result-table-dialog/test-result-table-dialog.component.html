@@ -1,0 +1,88 @@
+<div class="test-result-table-dialog">
+  <app-dialog-common [dialogCommonTitle]="dialogTitle | translate">
+    <div
+      [appLoading]="isLoading"
+      class="content"
+    >
+      <div class="template">
+        <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.RESULT_TABLE_DIALOG.TEMPLATE' | translate }}</span>
+        @if (resultTables.length <= 1) {
+          <span class="label-value">{{ selectedTemplateName }}</span>
+        } @else {
+          <qima-input-select
+            [(ngModel)]="selectedTemplate"
+            (ngModelChange)="onSelectChange($event)"
+            [qimaInputSelectHasClearButton]="false"
+            [qimaInputSelectBorder]="qimaInput.inputBorder.FULL"
+            [qimaInputSelectSize]="qimaInput.inputSize.LARGE"
+          >
+            <qima-menu>
+              <qima-menu-item-text
+                *ngFor="let option of templateDropdown"
+                [qimaMenuItemTextLabel]="option.name"
+                [qimaMenuItemTextValue]="option.id"
+                appNgForTrackByUuid
+              ></qima-menu-item-text>
+            </qima-menu>
+          </qima-input-select>
+        }
+      </div>
+
+      <div class="preview">
+        <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.RESULT_TABLE_DIALOG.PREVIEW' | translate }}</span>
+        @if (resultTables.length === 0) {
+          <app-empty-content [emptyContentMessage]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.PHOTO_EMPTY' | translate"></app-empty-content>
+        } @else {
+          <app-image-preview
+            [imagePreviewList]="previewImage"
+            [imagePreviewThumbnailBorderRadius]="'8px'"
+            [imagePreviewThumbnailHeight]="'548px'"
+            [imagePreviewThumbnailWidth]="'100%'"
+          ></app-image-preview>
+        }
+      </div>
+
+      @if (hasTestRound) {
+        <div class="number-container">
+          <label class="label">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.RESULT_TABLE_DIALOG.NUMBER_OF_MIGRATION' | translate }}
+            <qima-input-number
+              (focusout)="inputNumberChange($event)"
+              [(ngModel)]="testRound"
+              [qimaInputNumberHasStepperButtons]="true"
+              [qimaInputNumberMaximum]="inputNumberMax"
+              [qimaInputNumberMinimum]="inputNumberMin"
+              [qimaInputNumberSize]="qimaInput.inputSize.LARGE"
+              [qimaInputNumberStep]="inputNumberStep"
+              class=""
+            ></qima-input-number>
+          </label>
+        </div>
+      }
+      @if (resultTableObjectType === 'STYLE') {
+        <app-style-group-operation
+          [styleGroupOperationStyleGroups]="styleGroups"
+          [styleGroupOperationStyleInfoMap]="styleInfoMap"
+          (styleGroupChange)="onStyleGroupChange($event)"
+        >
+        </app-style-group-operation>
+      }
+    </div>
+
+    <div class="foot">
+      <qima-button
+        (qimaButtonClick)="close()"
+        [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+      ></qima-button>
+      <qima-button
+        (qimaButtonClick)="submit()"
+        [qimaButtonIsDisabled]="resultTables.length === 0 || isLoading"
+        [qimaButtonLabel]="'COMMON.SUBMIT' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+      ></qima-button>
+    </div>
+  </app-dialog-common>
+</div>

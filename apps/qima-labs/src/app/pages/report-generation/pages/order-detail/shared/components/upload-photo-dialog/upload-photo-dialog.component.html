@@ -1,0 +1,187 @@
+<div class="upload-photo-dialog">
+  <app-dialog-common [dialogCommonTitle]="this.dialogData.title | translate">
+    <div
+      [appLoading]="isLoading"
+      class="content"
+    >
+      <form
+        [formGroup]="formGroup"
+        class="form-container"
+      >
+        <ng-container
+          *ngIf="isDataInit"
+          formArrayName="panels"
+        >
+          @for (panel of panelsControls; let i = $index; track panel) {
+            <qima-panel
+              [@panelAnimation]
+              [qimaPanelTitle]="panelStates[i].title || ''"
+              [qimaPanelIsCollapsed]="panel.get('isCollapsed')?.value || false"
+              (click)="onPanelCollapsed(i)"
+              [formGroupName]="i"
+              class="panel"
+            >
+              @if (!(panel.get('isCollapsed')?.value || false)) {
+                <div class="remove-section">
+                  <qima-button-icon
+                    (qimaButtonIconClick)="removeSectionById(panelStates[i].id || '')"
+                    [qimaButtonIconName]="qimaIcon.iconName.DELETE"
+                    [qimaButtonIconStyle]="qimaButton.buttonIconStyle.TERTIARY_DESTRUCTIVE"
+                  ></qima-button-icon>
+                </div>
+              }
+              <div
+                class="panel-content"
+                (click)="$event.stopPropagation()"
+              >
+                <div class="section-name">
+                  <span class="form-label">
+                    {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.SECTION_NAME' | translate }}
+                  </span>
+                  <qima-input-select
+                    [qimaInputSelectHasClearButton]="true"
+                    [qimaInputSelectHasValidators]="true"
+                    [qimaInputSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.SECTION_NAME_PLACEHOLDER' | translate"
+                    [qimaInputSelectSize]="qimaInput.inputSize.LARGE"
+                    [qimaInputSelectHasTooltip]="false"
+                    formControlName="sectionName"
+                  >
+                    <qima-menu>
+                      @for (item of availableSectionsForPanels[i] || sectionArray; track item.value) {
+                        <qima-menu-item-text
+                          [qimaMenuItemTextLabel]="item.label | translate"
+                          [qimaMenuItemTextValue]="item.value"
+                        ></qima-menu-item-text>
+                      }
+                    </qima-menu>
+                  </qima-input-select>
+                </div>
+
+                @if (panelStates[i].showCustomName) {
+                  <div
+                    [@customNameAnimation]
+                    class="custom-name"
+                  >
+                    <span class="form-label">
+                      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.CUSTOM_NAME' | translate }}
+                    </span>
+                    <qima-input-text
+                      [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+                      [qimaInputTextHasValidators]="true"
+                      [qimaInputTextHasTooltip]="false"
+                      [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.CUSTOM_NAME_PLACEHOLDER' | translate"
+                      (blur)="onCustomNameBlur($event, i)"
+                      formControlName="customName"
+                    ></qima-input-text>
+
+                    @if (panel.get('customName')?.invalid && panel.get('customName')?.touched) {
+                      <div class="error-message-tip">
+                        @if (panel.get('customName')?.errors?.['required']) {
+                          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.CUSTOM_NAME_REQUIRED' | translate }}
+                        }
+                        @if (panel.get('customName')?.errors?.['customNameForbidden']) {
+                          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.CUSTOM_NAME_FORBIDDEN' | translate }}
+                        }
+                        @if (panel.get('customName')?.errors?.['customNameNotUnique']) {
+                          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.CUSTOM_NAME_NOT_UNIQUE' | translate }}
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+                <div class="photo-container">
+                  <div class="upload">
+                    <div class="form-label with-icon">
+                      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.UPLOAD_FROM_COMPUTER' | translate }}
+                      <qima-icon
+                        class="info-icon"
+                        [qimaIconName]="qimaIcon.iconName.INFO"
+                        [qimaIconSize]="qimaIcon.sizeSmall"
+                        [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.UPLOAD_INFO' | translate"
+                        qimaTooltip
+                      ></qima-icon>
+                    </div>
+                    <qima-input-file-select
+                      (qimaInputFileSelectFilesChange)="onSelectFilesChange($event, i)"
+                      [qimaInputFileSelectAccept]="accept"
+                      [qimaInputFileSelectIsMultiple]="true"
+                      [qimaInputFileSelectLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.DROPZONE' | translate"
+                      class="file-select"
+                    ></qima-input-file-select>
+                  </div>
+                  <div class="select">
+                    <span class="form-label">
+                      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.SELECT_FROM_ATTACHMENT' | translate }}
+                    </span>
+                    <app-image-select
+                      qimaImageSelectIdKey="aimsAttachmentId"
+                      [qimaImageSelectValue]="panelStates[i].selectedImageIds || []"
+                      [qimaImageSelectSize]="qimaInput.inputSize.LARGE"
+                      [qimaImageSelectMultiple]="true"
+                      [qimaImageSelectData]="imageDropdownList"
+                      [qimaImageSelectMultiSelectSuffix]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.SELECTED' | translate"
+                      [qimaImageSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.SELECT_PHOTO' | translate"
+                      (selectionChangeV2)="onImageSelectionChange($event, i)"
+                      (qimaImageSelectClearButtonClick)="onImageSelectClear(i)"
+                    ></app-image-select>
+                  </div>
+                </div>
+
+                <div class="divide">
+                  <div class="line"></div>
+                  <qima-icon
+                    class="arrow-down"
+                    [qimaIconName]="qimaIcon.iconName.ARROW_DOWN"
+                  ></qima-icon>
+                </div>
+
+                <div class="image-preview">
+                  <app-images-list-edit
+                    *ngIf="panel.value.images && panel.value.images.length > 0"
+                    [imagesListEditImageFit]="'contain'"
+                    [imagesListEditImages]="panel.value.images"
+                    (imagesChange)="onImagesChange($event, i)"
+                    (imageRemoved)="onImageRemoved($event, i)"
+                  ></app-images-list-edit>
+
+                  @if (panel.get('images')?.invalid && panel.get('images')?.touched) {
+                    <div class="error-message">
+                      <qima-icon
+                        class="error-icon"
+                        [qimaIconName]="qimaIcon.iconName.ERROR_FILLED"
+                      ></qima-icon>
+                      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.AT_LEAST_ONE_IMAGE_REQUIRED' | translate }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </qima-panel>
+          }
+        </ng-container>
+      </form>
+      <qima-button
+        (qimaButtonClick)="addSection()"
+        [qimaButtonIconName]="qimaIcon.iconName.ADD"
+        [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_PHOTO.ADD_SECTION' | translate"
+        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+      ></qima-button>
+    </div>
+
+    <div class="foot">
+      <qima-button
+        (qimaButtonClick)="close()"
+        [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+      ></qima-button>
+      <qima-button
+        (qimaButtonClick)="submit()"
+        [qimaButtonIsDisabled]="!formGroup.dirty || formGroup.invalid"
+        [qimaButtonIsLoading]="isConfirmButtonLoading"
+        [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+      ></qima-button>
+    </div>
+  </app-dialog-common>
+</div>

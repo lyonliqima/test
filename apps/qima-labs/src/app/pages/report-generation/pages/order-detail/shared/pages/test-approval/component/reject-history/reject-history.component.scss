@@ -1,0 +1,74 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.rh-content {
+  height: 100%;
+  padding: qima-pixels-to-em(20) qima-pixels-to-em(28);
+  overflow-y: auto;
+  box-sizing: border-box;
+
+  .rh-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .rh-title {
+      @include qima-font-in-em(18);
+
+      color: $qima-color-neutral-carbon;
+    }
+  }
+
+  .rh-body {
+    .rh-section {
+      margin-bottom: qima-pixels-to-em($qima-spacing-l);
+      padding-bottom: qima-pixels-to-em($qima-spacing-m);
+      border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+      display: flex;
+      flex-direction: column;
+      gap: qima-pixels-to-em($qima-spacing-s);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .rh-section-title {
+        @include qima-font-in-em(14);
+
+        color: $qima-color-neutral-seal;
+        margin-bottom: qima-pixels-to-em(4);
+        width: qima-pixels-to-em(424);
+      }
+
+      .rh-section-content {
+        @include qima-font-in-em(14);
+
+        color: $qima-color-neutral-carbon;
+        width: qima-pixels-to-em(424);
+        word-wrap: break-word;
+      }
+
+      &.rh-photo-section {
+        .rh-photo-item {
+          display: flex;
+          align-items: center;
+          gap: qima-pixels-to-em(8);
+          margin-bottom: qima-pixels-to-em(4);
+
+          .rh-photo-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            .rh-photo-name {
+              @include qima-font-in-em(14);
+
+              color: $qima-color-neutral-seal;
+            }
+          }
+        }
+      }
+    }
+  }
+}

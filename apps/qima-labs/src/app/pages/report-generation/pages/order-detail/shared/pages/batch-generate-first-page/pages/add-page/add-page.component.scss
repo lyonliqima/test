@@ -1,0 +1,84 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.divider-section {
+  margin: qima-pixels-to-em(24) 0;
+  height: qima-pixels-to-em(1);
+  background-color: $qima-color-neutral-pearl;
+}
+
+.add-page-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: qima-pixels-to-em(615);
+}
+
+.add-page-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: qima-pixels-to-em(40);
+}
+
+.divider-linked {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+  width: 100%;
+}
+
+.divider-line {
+  flex: 1;
+  height: qima-pixels-to-em(1);
+  background-color: $qima-color-neutral-pearl;
+  border-top: qima-pixels-to-em(1) dashed $qima-color-neutral-pearl;
+}
+
+.divider-text {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-seal;
+}
+
+.manual-section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: qima-pixels-to-em(20);
+}
+
+.generate-form-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-base);
+}
+
+.generate-form {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-xs);
+}
+
+.form-label {
+  @include qima-font(14px);
+
+  color: $qima-color-neutral-carbon;
+}
+
+.error-message {
+  @include qima-font(12px);
+
+  color: $qima-color-cherry-500;
+}
+
+// stylelint-disable-next-line selector-type-no-unknown
+qima-input-number {
+  @include qima-width(qima-pixels-to-em(60));
+}

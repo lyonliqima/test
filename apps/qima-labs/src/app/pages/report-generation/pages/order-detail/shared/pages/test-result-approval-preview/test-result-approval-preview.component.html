@@ -1,0 +1,157 @@
+<div
+  class="test-result-approval-preview"
+  [appLoading]="isLoading"
+>
+  <div class="header">
+    <div class="header__content">
+      <div class="title">{{ testData.testName }}</div>
+
+      <div class="subtitle">
+        <app-enum-dot-label [enumDotLabel]="testData.status"></app-enum-dot-label>
+      </div>
+    </div>
+
+    <!-- Action buttons after confirmation - shown in header -->
+    @if (isShowActionButtons) {
+      <div class="header__action-buttons">
+        @if (isRejected && !isApproved) {
+          <qima-button
+            [qimaButtonIconName]="qimaIcon.iconName.CANCEL"
+            [qimaButtonLabel]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.REJECTED' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+            [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY_DESTRUCTIVE"
+          ></qima-button>
+        } @else if (!isRejected && isApproved) {
+          <qima-button
+            [qimaButtonIconName]="qimaIcon.iconName.TICK_CIRCLE"
+            [qimaButtonLabel]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.APPROVED' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+            [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY_SUCCESS"
+          ></qima-button>
+        } @else {
+          <qima-button
+            *appUserPermission="['REPORTGENERATION:RESULTTABLE:APPROVER']"
+            (qimaButtonClick)="onReject()"
+            [qimaButtonIconName]="qimaIcon.iconName.CANCEL"
+            [qimaButtonLabel]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.REJECT' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+            [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY_DESTRUCTIVE"
+          ></qima-button>
+          <qima-button
+            *appUserPermission="['REPORTGENERATION:RESULTTABLE:APPROVER']"
+            (qimaButtonClick)="onApprove()"
+            [qimaButtonIconName]="qimaIcon.iconName.TICK_CIRCLE"
+            [qimaButtonLabel]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.APPROVE' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+            [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY_SUCCESS"
+          ></qima-button>
+        }
+        <qima-button
+          (qimaButtonClick)="onBackToForm()"
+          [qimaButtonIconName]="qimaIcon.iconName.MATCH_BOTH"
+          [qimaButtonLabel]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.BACK_TO_FORM' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+        ></qima-button>
+      </div>
+    }
+
+    @if (testResultRejectReason) {
+      <div class="header__reject-reason">
+        <qima-icon
+          class="header__reject-reason__error-icon"
+          [qimaIconName]="qimaIcon.iconName.ERROR_FILLED"
+          [qimaIconSize]="qimaIcon.sizeMedium"
+        ></qima-icon>
+        <div class="header__reject-reason-text">
+          <span class="header__reject-reason-text__label">{{ 'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.REJECT_REASON' | translate }}</span>
+          <span class="header__reject-reason-text__value">{{ testResultRejectReason }}</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="content">
+    <!-- Tabs -->
+    <div class="test-result-approval-preview__tabs">
+      <qima-tabs class="test-result-approval-preview__tab">
+        <qima-tab
+          (qimaTabClick)="onTabClick(tab)"
+          [ngClass]="['tab-icon-' + tab.icon]"
+          [qimaTabIconName]="tab.icon"
+          *ngFor="let tab of reportTabs"
+          [qimaTabIsSelected]="tab.isSelected"
+          [qimaTabLabel]="tab.label | translate"
+        ></qima-tab>
+      </qima-tabs>
+    </div>
+    <div class="preview-content">
+      <!-- Preview content will be displayed here -->
+      @if (reportTabs[activeTabIndex]) {
+        @if (urlMap[reportTabs[activeTabIndex].key]?.wordFileUrl) {
+          <div
+            class="preview-content__download"
+            *appUserPermission="['REPORTGENERATION:RESULTTABLE:APPROVER', 'REPORTGENERATION:RESULTTABLE:EDIT']; operator: 'OR'"
+          >
+            <qima-icon
+              [qimaIconName]="qimaIcon.iconName.DOWNLOAD_IMPORT"
+              (click)="onDownload(urlMap[reportTabs[activeTabIndex].key].wordFileUrl)"
+            ></qima-icon>
+          </div>
+          <img
+            [src]="urlMap[reportTabs[activeTabIndex].key].fileUrl.originalUrl"
+            alt="Preview"
+          />
+        } @else if (reportTabs[activeTabIndex].extraData === reportFileStatus.GENERATING) {
+          <div class="placeholder">
+            <img
+              class="placeholder__gif"
+              [src]="generatingGif"
+            />
+            {{ 'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.GENERATING' | translate }}
+          </div>
+        } @else if (reportTabs[activeTabIndex].extraData === reportFileStatus.GENERATING_FAILED) {
+          <div class="placeholder">
+            <img
+              class="placeholder__gif"
+              [src]="generationFailedGif"
+            />
+            <!-- todo add regenerate button  -->
+            {{ 'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.GENERATION_FAILED' | translate }}
+          </div>
+        }
+      }
+    </div>
+  </div>
+  <div class="test-result-approval-preview__footer">
+    <div class="test-result-approval-preview__footer__left">&nbsp;</div>
+    @if (!isShowActionButtons) {
+      <div class="test-result-approval-preview__footer__right">
+        <qima-button
+          *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+          (qimaButtonClick)="onCancel()"
+          [qimaButtonLabel]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.BACK_TO_EDIT' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+          [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+        ></qima-button>
+        <qima-button
+          *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+          (qimaButtonClick)="onConfirm()"
+          [qimaButtonIsDisabled]="isSubmitDisabled"
+          [qimaButtonLabel]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.CONFIRM' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+          [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+          [qimaButtonWidth]="qimaButton.buttonWidth.MIN"
+        ></qima-button>
+      </div>
+    }
+  </div>
+  <div
+    class="loading-container"
+    *ngIf="isLoading"
+  >
+    <div class="loading-spinner">
+      {{ 'COMMON.LOADING' | translate }}
+    </div>
+  </div>
+</div>

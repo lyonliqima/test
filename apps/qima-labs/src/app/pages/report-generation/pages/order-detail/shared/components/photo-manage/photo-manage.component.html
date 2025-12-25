@@ -1,0 +1,168 @@
+<div class="photo-manage-container">
+  <div class="head">
+    <div class="left">
+      <div class="icon-label">
+        <img
+          [src]="photoIcon"
+          alt=""
+        />
+        <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.PHOTO' | translate }}</span>
+        <span class="photo-count">{{ photoCounts }}</span>
+      </div>
+    </div>
+    <div class="right">
+      <ng-container *ngIf="isShowManageButton">
+        <qima-button
+          *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+          (qimaButtonClick)="onUploadPhoto()"
+          [qimaButtonIconName]="qimaIcon.iconName.SETTINGS"
+          [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.ADD_ARRANGE_PHOTOS' | translate"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+        ></qima-button>
+      </ng-container>
+    </div>
+  </div>
+  <div
+    class="photo-area"
+    [style.max-height]="photoAreaMaxHeight"
+    [style.overflow-y]="photoAreaMaxHeight ? 'auto' : null"
+  >
+    @if (data.length > 0) {
+      <table class="photo-table">
+        <!-- Table Header -->
+        <thead class="table-header">
+          <tr>
+            @for (header of effectiveTableHeaderData; track header.key || header.label || $index) {
+              <th
+                class="header-cell"
+                [class.photo-cell]="header.type === 'picture'"
+                [class.test-name-cell]="header.key === 'testName'"
+                [class.upload-date-cell]="header.key === 'updateTime'"
+                [class.upload-by-cell]="header.key === 'updateBy'"
+                [class.actions-cell]="header.type === 'operate'"
+                [style.width]="header.width"
+                [style.min-width]="header.minWidth || header.width"
+                [style.max-width]="header.width"
+              >
+                {{ header.label || '' | translate }}
+              </th>
+            }
+          </tr>
+        </thead>
+
+        <!-- Table Body -->
+        <tbody>
+          @for (section of data; track section.sectionName; let sectionIndex = $index) {
+            <!-- Section Header -->
+            <tr class="section-header">
+              <td
+                class="section-name-cell"
+                [attr.colspan]="effectiveTableHeaderData.length"
+              >
+                {{ section.sectionName }}
+              </td>
+            </tr>
+
+            <!-- Photos in this section -->
+            @for (photo of section.photos; track photo.fileName; let photoIndex = $index) {
+              <tr
+                class="photo-row"
+                [ngClass]="{ 'has-reject-reason': photo.rejectReason }"
+              >
+                @for (header of effectiveTableHeaderData; track header.key || header.label || $index) {
+                  <td
+                    [class.photo-cell]="header.type === 'picture'"
+                    [class.test-name-cell]="header.key === 'testName'"
+                    [class.upload-date-cell]="header.key === 'updateTime'"
+                    [class.upload-by-cell]="header.key === 'updateBy'"
+                    [class.actions-cell]="header.type === 'operate'"
+                    [style.width]="header.width"
+                    [style.min-width]="header.minWidth || header.width"
+                    [style.max-width]="header.width"
+                  >
+                    @if (header.type === 'picture') {
+                      <div class="photo-info">
+                        <div class="photo-preview">
+                          <app-image-preview
+                            [imagePreviewList]="[{ alt: photo.fileName, title: photo.fileName, url: photo.fileUrl }]"
+                            [imagePreviewShowThumbnailBorder]="false"
+                            [imagePreviewThumbnailSize]="thumbnailSize.SMALL"
+                            imagePreviewThumbnailBorderRadius="4px"
+                            imagePreviewThumbnailHeight="48px"
+                            imagePreviewThumbnailWidth="48px"
+                          ></app-image-preview>
+                        </div>
+                        <div class="photo-details">
+                          <div class="photo-filename">
+                            {{ photo.fileName }}
+                            <img
+                              *ngIf="photo.largeImage"
+                              class="suffix-icon"
+                              [src]="largeHoleIcon"
+                            />
+                          </div>
+                          <div
+                            *ngIf="photo.description"
+                            class="photo-description"
+                            [qimaTooltipText]="photo.description"
+                            qimaTooltip
+                          >
+                            {{ photo.description }}
+                          </div>
+                        </div>
+                      </div>
+                    } @else if (header.type === 'text') {
+                      @if (header.key === 'testName') {
+                        {{ photo.testName || '--' }}
+                      } @else if (header.key === 'updateTime') {
+                        {{ (photo.updateTime | date: 'dd-MMM-YYYY') || '--' }}
+                      } @else if (header.key === 'updateBy') {
+                        <div>
+                          {{ photo.updateBy || '--' }}
+                        </div>
+                        <div>
+                          {{ (photo.updateTime | date: 'dd-MMM-YYYY') || '--' }}
+                        </div>
+                      } @else if (header.key === 'fileName') {
+                        {{ photo.fileName || '--' }}
+                      } @else if (header.key === 'description') {
+                        {{ photo.description || '--' }}
+                      } @else {
+                        --
+                      }
+                    } @else if (header.type === 'operate') {
+                      <app-dropdown-button
+                        (dropdownButtonMenuItemClick)="onPhotoActionClickFromTemplate($event, photo)"
+                        [dropdownButtonIconName]="qimaIcon.iconName.MORE_ACTIONS"
+                        [dropdownButtonLabel]="''"
+                        [dropdownButtonMenuItems]="defaultMenuItems"
+                        [dropdownButtonSize]="qimaButton.buttonSize.SMALL"
+                        [dropdownButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+                      ></app-dropdown-button>
+                    }
+                  </td>
+                }
+              </tr>
+
+              <!-- Reject reason row -->
+              @if (photo.rejectReason) {
+                <tr class="reject-reason-row">
+                  <td
+                    class="reject-reason-cell"
+                    [attr.colspan]="effectiveTableHeaderData.length"
+                  >
+                    <div class="reject-reason-content">
+                      {{ photo.rejectReason }}
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          }
+        </tbody>
+      </table>
+    } @else {
+      <app-empty-content></app-empty-content>
+    }
+  </div>
+</div>

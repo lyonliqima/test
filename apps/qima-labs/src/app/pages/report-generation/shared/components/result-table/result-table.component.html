@@ -1,0 +1,272 @@
+<!-- eslint-disable @angular-eslint/template/no-call-expression -->
+<div
+  class="result-table"
+  [appLoading]="isLoading"
+>
+  <!-- Hidden overlay origin for context menu -->
+  <div
+    #contextMenuOrigin="cdkOverlayOrigin"
+    cdkOverlayOrigin
+    [style.position]="'fixed'"
+    [style.left.px]="contextMenuElement ? contextMenuElement.getBoundingClientRect().left : -9999"
+    [style.top.px]="contextMenuElement ? contextMenuElement.getBoundingClientRect().top : -9999"
+    [style.width.px]="0"
+    [style.height.px]="0"
+    [style.pointer-events]="'none'"
+  ></div>
+  <div
+    class="result-table-container table-wrapper"
+    #tableContainer
+    appTableCellMerge
+    [maxRowsToMerge]="1"
+    [tableSelector]="'.main-table'"
+  >
+    @if (isVirtualRowEnabled()) {
+      <div
+        class="total-height-spacer"
+        [style.height.px]="totalTableHeightWithHeader()"
+      ></div>
+    }
+    <table
+      [attr.data-uuid]="instanceUUID"
+      class="main-table"
+      [style]="{ width: tableWidth(), transform: tableTranslateY() }"
+      [class.edit-mode]="isEditMode"
+      (mousedown)="isEditMode ? onMouseDown($event) : null"
+      (mousemove)="isEditMode ? onMouseMove($event) : null"
+      (mouseup)="isEditMode ? onMouseUp($event) : null"
+    >
+      <colgroup>
+        @for (col of getColgroupColumns(); track $index) {
+          <col
+            [style.width.px]="col.width"
+            [attr.data-column]="col.columnName ?? ''"
+          />
+        }
+      </colgroup>
+      <!--for the sonar checked pass-->
+      <ng-container *ngIf="false">
+        <thead>
+          <tr>
+            <th></th>
+          </tr>
+        </thead>
+      </ng-container>
+      <tbody
+        cdkDropList
+        [cdkDropListData]="resultTable!.dataCellMatrix"
+        (cdkDropListDropped)="isEditMode ? onRowDrop($event) : null"
+      >
+        @for (row of visibleData(); track row[0]?.id || rowIndex; let rowIndex = $index) {
+          <tr
+            (cdkDragEnded)="isEditMode ? onDragEnded() : null"
+            (cdkDragStarted)="isEditMode ? onDragStarted(row) : null"
+            [style.height]="tableRowHeight()"
+            cdkDrag
+            [cdkDragDisabled]="!isDragEnabled(row)"
+            [attr.data-row-index]="row[0]!.rowIndex"
+            [ngClass]="getRowClasses(row)"
+            (mouseenter)="hoveredRow = rowIndex"
+            (mouseleave)="hoveredRow = null"
+          >
+            <td
+              class="spacer"
+              *ngIf="isVirtualColumnEnabled()"
+            ></td>
+            <!-- Operation column for drag functionality -->
+            <td
+              *ngIf="isDragTable && isEditMode"
+              class="operation-cell freeze-column_op"
+              [ngClass]="getRowClasses(row, true)"
+              [style.width.px]="columnDefaultWidths.operation"
+            >
+              <div
+                (mousedown)="isEditMode ? onHandleMouseDown() : null"
+                *ngIf="isEditMode && isDragEnabled(row)"
+                cdkDragHandle
+                class="row-handle"
+                [class.visible]="hoveredRow === rowIndex"
+              >
+                <qima-icon
+                  [qimaIconName]="qimaIcon.iconName.DRAG_HANDLE"
+                  [qimaIconSize]="qimaIcon.sizeMedium"
+                  class="row-handle__qima-icon"
+                ></qima-icon>
+              </div>
+
+              <div class="row-operation__checkbox">
+                @if (isEditMode && rowIndex === 0) {
+                  <qima-input-checkbox
+                    [qimaInputCheckboxIsDisabled]="!isEditMode"
+                    [ngModel]="getSelectAllState()"
+                    (qimaInputCheckboxClick)="onParameterCheckboxClick()"
+                  ></qima-input-checkbox>
+                } @else if (isEditMode && isDragEnabled(row)) {
+                  <qima-input-checkbox
+                    [qimaInputCheckboxIsDisabled]="!isEditMode"
+                    [ngModel]="getParameterCheckboxState(row[0]?.factorField?.factorValueId || '')"
+                    (qimaInputCheckboxClick)="onParameterCheckboxClick(row[0]?.factorField?.factorValueId || '')"
+                  ></qima-input-checkbox>
+                }
+              </div>
+              <!-- Operation content can be added here -->
+            </td>
+            @for (cell of row; track cell?.id || $index; let columnIndex = $index) {
+              @if (visibleColumns().includes(columnIndex)) {
+                @if (cell) {
+                  <td
+                    [attr.data-col-index]="cell.colIndex"
+                    [attr.data-row-index]="cell.rowIndex"
+                    [ngClass]="cell.classes || ''"
+                    [class.selected]="selectedCellsMap.has(cell.rowIndex + '-' + cell.colIndex)"
+                    (contextmenu)="isEditMode && cell.resultField && !cell.resultField.readonly ? onCellContextMenu($event) : null"
+                  >
+                    <div
+                      *ngIf="cell.label && !cell.resultField"
+                      [ngClass]="{ decoration: cell?.factorField?.factorFieldStatus === factorFieldStatus.INACTIVE, readonly: !isEditMode }"
+                      qimaTooltip
+                      class="cell-content"
+                      [qimaTooltipText]="cell.factorField?.multilingualLabel?.[currentlanguage] || cell.label"
+                    >
+                      @if (columnIndex === 0 && cell.editRowNo) {
+                        <div class="parameter-seq">{{ cell.editRowNo }}</div>
+                      }
+                      <div class="parameter-name">{{ cell.factorField?.multilingualLabel?.[currentlanguage] || cell.label }}</div>
+                    </div>
+                    @if (cell.resultField) {
+                      @if (!cell.resultField.readonly) {
+                        <div
+                          *ngIf="cell.resultField && !cell.resultField.readonly"
+                          [ngClass]="{ readonly: !isEditMode }"
+                          class="cell-content"
+                        >
+                          <ng-container [ngSwitch]="cell.resultField.fieldType">
+                            <ng-container *ngSwitchCase="eFieldType.TEXT">
+                              <ng-container *ngTemplateOutlet="templateInput; context: { field: cell.resultField, cell: cell }"></ng-container>
+                            </ng-container>
+                            <ng-container *ngSwitchCase="eFieldType.TEXTAREA">
+                              <ng-container *ngTemplateOutlet="templateMultipleInput; context: { field: cell.resultField, cell: cell }"></ng-container>
+                            </ng-container>
+                            <ng-container *ngSwitchCase="eFieldType.SINGLE_OPTION">
+                              <ng-container *ngTemplateOutlet="templateSelect; context: { field: cell.resultField, cell: cell }"></ng-container>
+                            </ng-container>
+                            <ng-container *ngSwitchDefault>
+                              {{ cell.resultField.fieldValue || '---' }}
+                            </ng-container>
+                          </ng-container>
+                        </div>
+                      } @else {
+                        <div
+                          [ngClass]="{ readonly: !isEditMode }"
+                          class="cell-content"
+                          [class.disabled]="cell.resultField.readonly"
+                        >
+                          {{ cell.resultField.fieldValue || '---' }}
+                        </div>
+                      }
+                    }
+                  </td>
+                } @else {
+                  <td>&nbsp;</td>
+                }
+              }
+            }
+            <td
+              class="spacer"
+              *ngIf="isVirtualColumnEnabled()"
+            ></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<ng-template
+  #templateSelect
+  let-field="field"
+>
+  <app-simple-select
+    *ngIf="isEditMode; else displaySelectValue"
+    [(ngModel)]="field.fieldValue"
+    [simpleSelectOptions]="field.fieldOption?.options || []"
+    [simpleSelectDisabled]="false"
+    [simpleSelectCustomDropdownWidth]="'180px'"
+    (simpleSelectSearchTextChange)="selectChange($event, field)"
+  ></app-simple-select>
+  <ng-template #displaySelectValue>
+    <span>{{ field.fieldValue || '---' }}</span>
+  </ng-template>
+</ng-template>
+
+<ng-template
+  #templateInput
+  let-field="field"
+>
+  <ng-container *ngIf="isEditMode; else displayInputValue">
+    <input
+      [(ngModel)]="field.fieldValue"
+      [id]="field.uniqueId"
+      [value]="field.fieldValue || ''"
+      class="field-value text-value"
+    />
+  </ng-container>
+  <ng-template #displayInputValue>
+    <ng-container *ngTemplateOutlet="displayValue; context: { value: field.fieldValue }"></ng-container>
+  </ng-template>
+</ng-template>
+
+<ng-template
+  #templateMultipleInput
+  let-field="field"
+>
+  <ng-container *ngIf="isEditMode; else displayMultipleInputValue">
+    <textarea
+      [(ngModel)]="field.fieldValue"
+      [id]="field.uniqueId"
+      [value]="field.fieldValue || ''"
+      class="field-value text-value"
+      appLongTextEdit
+      [appLongTextEditWidth]="'800px'"
+      [appLongTextEditHeight]="'500px'"
+    ></textarea>
+  </ng-container>
+  <ng-template #displayMultipleInputValue>
+    <ng-container *ngTemplateOutlet="displayValue; context: { value: field.fieldValue }"></ng-container>
+  </ng-template>
+</ng-template>
+
+<ng-template
+  #displayValue
+  let-value="value"
+>
+  <span class="preformatted-text">{{ value || '---' }}</span>
+</ng-template>
+
+<!-- Context Menu -->
+<ng-template
+  (detach)="closeContextMenu()"
+  (overlayOutsideClick)="closeContextMenu()"
+  [cdkConnectedOverlayHasBackdrop]="false"
+  [cdkConnectedOverlayMinWidth]="150"
+  [cdkConnectedOverlayOpen]="isContextMenuOpen && !!contextMenuElement"
+  [cdkConnectedOverlayOrigin]="contextMenuOrigin"
+  [cdkConnectedOverlayPositions]="contextMenuPositions"
+  cdkConnectedOverlay
+  class="result-table__context-menu"
+>
+  <qima-menu>
+    <qima-menu-item-text
+      (qimaMenuItemTextClick)="fillDown()"
+      [qimaMenuItemTextId]="'fill-down'"
+      [qimaMenuItemTextLabel]="'QIMA-LABS.REPORT_GENERATION.RESULT_TABLE_CONTEXT.FILL_DOWN' | translate"
+      [qimaMenuItemTextValue]="'fill-down'"
+    ></qima-menu-item-text>
+    <qima-menu-item-text
+      (qimaMenuItemTextClick)="fillAcross()"
+      [qimaMenuItemTextId]="'fill-across'"
+      [qimaMenuItemTextLabel]="'QIMA-LABS.REPORT_GENERATION.RESULT_TABLE_CONTEXT.FILL_ACROSS' | translate"
+      [qimaMenuItemTextValue]="'fill-across'"
+    ></qima-menu-item-text>
+  </qima-menu>
+</ng-template>

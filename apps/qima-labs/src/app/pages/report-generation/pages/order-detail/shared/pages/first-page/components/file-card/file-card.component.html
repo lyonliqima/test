@@ -1,0 +1,105 @@
+<div
+  [ngClass]="{ olive: fileType === 'REPORT_TEST_RESULT' }"
+  class="file-card"
+>
+  <div class="file-card__content">
+    <div class="file-card__main">
+      <div class="file-card__info">
+        <div class="file-card__file-info">
+          <div class="file-card__icon">
+            @if (fileType === 'REPORT_FIRST_PAGE') {
+              <img
+                [src]="fileIcon"
+                alt="FP"
+              />
+            } @else if (fileType === 'REPORT_TEST_RESULT' || fileType === 'REPORT_FINAL_REPORT_PDF') {
+              <qima-icon
+                [style]="{ color: qimaColor.decorative.OLIVE }"
+                [qimaIconName]="qimaIcon.iconName.PDF"
+              ></qima-icon>
+            }
+          </div>
+          <div
+            *appUserPermission="['REPORTGENERATION:FIRSTPAGE:VIEW']"
+            (click)="downLoad()"
+            class="file-card__filename"
+          >
+            <span class="file-card__filename-text underline">{{ fileName }}</span>
+          </div>
+          <div class="file-card__status">
+            <app-enum-dot-label [enumDotLabel]="fileStatus"></app-enum-dot-label>
+          </div>
+        </div>
+        <div class="file-card__badge">
+          <qima-badge
+            *ngIf="fileType === 'REPORT_FINAL_REPORT_PDF' && reportType"
+            [qimaBadgeLabel]="reportType | uppercase"
+            [qimaBadgeStyle]="badgeStyleByReportType"
+            [qimaBadgeType]="qimaBadge.badgeType.CATEGORY"
+            class="file-card__badge__result"
+          >
+          </qima-badge>
+          <span
+            *ngIf="userAbout"
+            class="user-info"
+            >{{ userAbout }}</span
+          >
+        </div>
+      </div>
+    </div>
+    <div class="file-card__actions">
+      @for (action of actions; track action.icon) {
+        @if (!action.hide) {
+          @if (action.label) {
+            <qima-button
+              *appUserPermission="action.permission || ['REPORTGENERATION:FIRSTPAGE:EDIT']"
+              [qimaButtonIconName]="action.icon"
+              [qimaButtonStyle]="action.style!"
+              [qimaButtonLabel]="action.label | translate"
+              [qimaButtonIsDisabled]="action.disabled"
+              [qimaTooltipIsVisible]="action.isShowTooltip !== false && !!(action.disabled ? action.disabledTooltipText : action.tooltipText)"
+              [qimaTooltipText]="(action.disabled ? action.disabledTooltipText : action.tooltipText) || '' | translate"
+              qimaTooltip
+              (click)="onActionClick(action)"
+            ></qima-button>
+          } @else {
+            @if (action.iconSrc) {
+              <div
+                *appUserPermission="action.permission || ['REPORTGENERATION:FIRSTPAGE:EDIT']; operator: 'OR'"
+                class="file-card__icon-button"
+                [qimaTooltipIsVisible]="action.isShowTooltip !== false && !!(action.disabled ? action.disabledTooltipText : action.tooltipText)"
+                [qimaTooltipText]="(action.disabled ? action.disabledTooltipText : action.tooltipText) || '' | translate"
+                qimaTooltip
+                (click)="onActionClick(action)"
+              >
+                <img
+                  [src]="action.iconSrc"
+                  alt=""
+                />
+              </div>
+            } @else {
+              <qima-button-icon
+                *appUserPermission="action.permission || ['REPORTGENERATION:FIRSTPAGE:EDIT']; operator: 'OR'"
+                [qimaButtonIconName]="action.icon!"
+                [qimaButtonIconStyle]="action.iconStyle!"
+                [qimaButtonIconIsDisabled]="action.disabled"
+                [qimaTooltipIsVisible]="action.isShowTooltip !== false && !!(action.disabled ? action.disabledTooltipText : action.tooltipText)"
+                [qimaTooltipText]="(action.disabled ? action.disabledTooltipText : action.tooltipText) || '' | translate"
+                qimaTooltip
+                (click)="onActionClick(action)"
+              ></qima-button-icon>
+            }
+          }
+        }
+      }
+    </div>
+    @if (rejectReason) {
+      <div class="file-card__reject-reason">
+        <span class="file-card__reject-reason__label">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.REJECT_REASON' | translate }}
+        </span>
+        <span class="file-card__reject-reason__text">{{ rejectReason }}</span>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,69 @@
+<div class="order-progress-container">
+  <div
+    class="image-preview-container"
+    *ngIf="images && images.length"
+  >
+    <app-image-preview
+      class="image-preview"
+      [imagePreviewList]="images"
+      imagePreviewThumbnailWidth="130px"
+      imagePreviewThumbnailHeight="100px"
+      imagePreviewThumbnailBorderRadius="12px"
+      [imagePreviewSizeIncludesBorder]="true"
+      [imagePreviewEnableHoverZoom]="true"
+    >
+    </app-image-preview>
+  </div>
+  <div class="order-progress-info">
+    <div class="order-status-container">
+      <div class="status-row">
+        <span class="status-label">{{ 'QIMA-LABS.REPORT_GENERATION.IMAGE_PROGRESS.ORDER_STATUS' | translate }}</span>
+        <span class="status-value">{{ statusText || '--' | translate }}</span>
+      </div>
+      <div
+        class="status-row"
+        *ngIf="isOnHold && holdReason"
+      >
+        <span class="status-label">{{ 'QIMA-LABS.REPORT_GENERATION.IMAGE_PROGRESS.HOLD_REASON' | translate }}</span>
+        <span class="status-value">{{ holdReason || '--' }}</span>
+      </div>
+    </div>
+    <div class="progress-container">
+      <div
+        class="progress-bar"
+        [ngClass]="{
+          'breathing': shouldApplyBreathingEffect,
+          'on-hold': status === 'hold',
+          'validation': status === 'validation',
+          'quotation': status === 'quotation',
+          'testing': status === 'testing',
+          'reporting': status === 'reporting',
+          'completed': status === 'completed',
+          'finished': status === 'finished',
+          'canceled': status === 'cancelled',
+        }"
+      >
+        <div
+          class="progress-segment"
+          [ngClass]="{ active: status === 'hold' || status === 'validation' || progressStage >= 1 }"
+        ></div>
+        <div
+          class="progress-segment"
+          [ngClass]="{ active: progressStage >= 2 }"
+        ></div>
+        <div
+          class="progress-segment"
+          [ngClass]="{ active: progressStage >= 3 }"
+        ></div>
+        <div
+          class="progress-segment"
+          [ngClass]="{ active: progressStage >= 4 }"
+        ></div>
+        <div
+          class="progress-segment"
+          [ngClass]="{ active: progressStage >= 5 }"
+        ></div>
+      </div>
+    </div>
+  </div>
+</div>

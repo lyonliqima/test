@@ -1,0 +1,35 @@
+<div class="fp-single-test-edit-container">
+  <div class="main-content">
+    <form
+      [formGroup]="formGroup"
+      class="form-container"
+    >
+      <div class="transfer-table-container">
+        <app-transfer-table
+          class="transfer-table"
+          [transferTableLeftSourceData]="transferTableLeftSourceData"
+          [transferTableRightSourceData]="transferTableRightSourceData"
+          [transferTableLeftColumns]="transferTableLeftColumns"
+          [transferTableRightColumns]="transferTableRightColumns"
+          [transferTableTargetTitle]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.SELECTED_TEST_LIST' | translate"
+          (transferTableRightDataChange)="onRightDataChange($event)"
+        ></app-transfer-table>
+      </div>
+    </form>
+  </div>
+  <div class="footer-container">
+    <qima-button
+      (qimaButtonClick)="onCancel()"
+      [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+    ></qima-button>
+    <qima-button
+      (qimaButtonClick)="onSubmit()"
+      [qimaButtonIsDisabled]="isSubmitDisabled"
+      [qimaButtonLabel]="'COMMON.SUBMIT' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+    ></qima-button>
+  </div>
+</div>

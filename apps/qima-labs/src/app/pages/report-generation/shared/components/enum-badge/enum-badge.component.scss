@@ -1,0 +1,53 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.full {
+  &-container {
+    @include qima-height(qima-pixels-to-em(32));
+
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+
+    .full-icon {
+      position: relative;
+      z-index: 1;
+    }
+
+    .full-label {
+      position: relative;
+      font-weight: 600;
+      padding: qima-pixels-to-em($qima-spacing-base) qima-pixels-to-em($qima-spacing-s) qima-pixels-to-em($qima-spacing-base) qima-pixels-to-em(20);
+      border-top-right-radius: $border-radius-spacing-m;
+      border-bottom-right-radius: $border-radius-spacing-m;
+      white-space: nowrap;
+      word-break: keep-all;
+      left: qima-pixels-to-em(-16);
+    }
+
+    &.success {
+      .full-label {
+        background-color: $qima-color-kiwi-100;
+        color: $qima-color-kiwi-600;
+      }
+    }
+
+    &.error {
+      .full-label {
+        background-color: $qima-color-cherry-100;
+        color: $qima-color-cherry-600;
+      }
+    }
+
+    &.cloud {
+      .full-label {
+        padding: qima-pixels-to-em($qima-spacing-base) qima-pixels-to-em($qima-spacing-s);
+        border-radius: $border-radius-spacing-m;
+        background-color: $qima-color-neutral-cloud;
+        color: $qima-color-neutral-seal;
+        left: 0;
+      }
+    }
+  }
+}

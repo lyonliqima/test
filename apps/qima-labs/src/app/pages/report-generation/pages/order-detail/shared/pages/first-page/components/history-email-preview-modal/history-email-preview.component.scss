@@ -1,0 +1,122 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+// stylelint-disable-next-line selector-pseudo-element-no-unknown
+::ng-deep {
+  .history-email-preview-dialog {
+    height: 100vh;
+    width: qima-pixels-to-em(876);
+    padding: qima-pixels-to-em(16);
+    display: flex;
+    flex-direction: column;
+
+    .abstract-table-list-dialog {
+      width: 100% !important;
+    }
+
+    /* stylelint-disable-next-line selector-type-no-unknown */
+    app-dialog-header {
+      .abstract-table-list-dialog__title {
+        @include qima-font-in-em(20, 600);
+      }
+    }
+
+    .content {
+      flex: 1 1 auto;
+      height: auto !important;
+      overflow: auto hidden;
+    }
+
+    .foot {
+      display: none !important;
+    }
+  }
+}
+
+.history-email-preview-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  color: $qima-color-neutral-carbon;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.email-info-section {
+  background: $qima-color-neutral-white;
+  padding: qima-pixels-to-em(4);
+  box-sizing: border-box;
+}
+
+.divider {
+  height: qima-pixels-to-em(1);
+  background-color: $qima-color-neutral-pearl;
+  margin-bottom: qima-pixels-to-em(12);
+  width: 100%;
+}
+
+.info-row {
+  display: flex;
+  gap: qima-pixels-to-em(8);
+  margin-bottom: qima-pixels-to-em(6);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .label {
+    @include qima-font(14px);
+
+    font-weight: 600;
+    flex-shrink: 0;
+    line-height: 1.5;
+  }
+
+  .value {
+    @include qima-font(14px);
+
+    flex: 1;
+    color: $qima-color-neutral-carbon;
+    word-break: break-word;
+    line-height: 1.5;
+
+    &.subject-text {
+      font-weight: 600;
+    }
+  }
+
+  .email-item,
+  .attachment-name {
+    display: inline;
+  }
+}
+
+.preview-content {
+  background: $qima-color-neutral-white;
+  padding: qima-pixels-to-em(4);
+  box-sizing: border-box;
+}
+
+.message-section {
+  .label {
+    @include qima-font(14px);
+
+    font-weight: 600;
+    color: $qima-color-neutral-carbon;
+    margin-bottom: qima-pixels-to-em(8);
+    display: block;
+  }
+}
+
+.html-preview-wrapper {
+  outline: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  border: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+  border-radius: qima-pixels-to-em(4);
+  box-shadow: 0 qima-pixels-to-em(2) qima-pixels-to-em(4) rgba(0, 0, 0, 10%);
+  background: $qima-color-neutral-white;
+}

@@ -1,0 +1,84 @@
+<!-- eslint-disable @angular-eslint/template/no-call-expression -->
+<div class="test-result-form dialog">
+  <app-dialog-header (dialogHeaderClose)="close()">
+    <span class="test-result-form__title">
+      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.RESULT_TABLE_SECTION' | translate }}
+      <span
+        class="lock-badge"
+        qimaTooltip
+        [qimaTooltipText]="'QIMA-LABS.CURRENT_USER_LOCKED' | translate"
+      >
+        <img
+          [src]="lockSelf"
+          alt="lock"
+          class="lock-badge__icon"
+        />
+      </span>
+    </span>
+    <div class="test-result-form__actions">
+      @if (isShowGetSetupDataButton) {
+        <qima-button
+          (qimaButtonClick)="getLatestSetupData()"
+          [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT_FORM.GET_SETUP_DATA' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+          [qimaButtonIconName]="qimaIcon.iconName.SYNC_DATA"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+          [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+        ></qima-button>
+      }
+      @if (isExistParameter) {
+        <qima-button
+          (qimaButtonClick)="openAddParameterDialog()"
+          [qimaButtonLabel]="'QIMA-LABS.CONFIRM_PARAMETERS.ADD_PARAMETER' | translate"
+          [qimaButtonIsDisabled]="!isAllTableReady()"
+          [qimaButtonIconName]="qimaIcon.iconName.ADD"
+          [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+          [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+        ></qima-button>
+        <qima-button
+          (qimaButtonClick)="onRemoveParametersRequest()"
+          [qimaButtonIconName]="qimaIcon.iconName.DELETE"
+          [qimaButtonIsDisabled]="isDisabledRemoveButton() || !isAllTableReady()"
+          [qimaButtonLabel]="'QIMA-LABS.CONFIRM_PARAMETERS.REMOVE_PARAMETER' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY_DESTRUCTIVE"
+        ></qima-button>
+      }
+    </div>
+  </app-dialog-header>
+
+  <div
+    class="test-result-form__container dialog__body"
+    [appLoading]="isLoading"
+  >
+    <app-result-tables
+      *ngIf="testResultData"
+      [resultTablesIsEditMode]="true"
+      [resultTablesTablesData]="testResultData"
+      (parameterSelectionChange)="onParameterSelectionChange($event)"
+      (tablesReadyChange)="onTablesReadyChange($event)"
+    ></app-result-tables>
+  </div>
+  <!-- Dialog Footer -->
+  <div class="test-result-form__footer">
+    <div class="test-result-form__footer__right">
+      <qima-button
+        (qimaButtonClick)="close()"
+        [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+        [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+      ></qima-button>
+      <qima-button
+        (qimaButtonClick)="saveTestResult()"
+        [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+        [qimaButtonIsDisabled]="!isAllTableReady()"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+        [qimaButtonWidth]="qimaButton.buttonWidth.FULL"
+        class="qima-mr-xs"
+      ></qima-button>
+    </div>
+  </div>
+</div>

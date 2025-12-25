@@ -1,0 +1,173 @@
+<div
+  [appLoading]="isLoading"
+  class="no-result-table"
+>
+  <div class="no-result-table-container">
+    <div class="no-result-table-container__section">
+      <app-test-page-header
+        [testPageHeaderActions]="actionButtons || []"
+        [testPageHeaderOrderId]="orderId"
+        [testPageHeaderOrderTestId]="orderTestId"
+        [testPageHeaderReportIds]="reportIds"
+        [testPageHeaderParent]="this"
+        #testPageHeader
+      ></app-test-page-header>
+      <!-- Test Parameter Setting Section -->
+    </div>
+    <div class="no-result-table-container__section-content">
+      <div class="no-result-table-container__section-content__flag">
+        <div class="section-header no-result">
+          <div class="section-header__icon">
+            <img
+              [alt]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_SECTION' | translate"
+              [src]="images.noResultTable"
+              class="header__left__image"
+            />
+          </div>
+          <div class="section-header__title gray">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NO_RESULT_TABLE_NEEDED' | translate }}</div>
+        </div>
+      </div>
+      <div class="no-result-table-container__section-content__test-info">
+        <div class="section-header section-header-title">
+          <div class="left">
+            <div class="section-header__icon">
+              <img
+                [alt]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_SECTION' | translate"
+                [src]="images.testSection"
+                class="header__left__image"
+              />
+            </div>
+            <div class="section-header__title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_SECTION' | translate }}</div>
+          </div>
+          <div class="right">
+            <qima-button
+              *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+              (qimaButtonClick)="onEditTestInfo()"
+              [qimaButtonLabel]="'edit'"
+              [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+              [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+            ></qima-button>
+          </div>
+        </div>
+
+        <div class="section-content section-content-multi">
+          <div class="section-content-item">
+            <div class="section-content__left">
+              <div class="section-header__left__title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NUMBER_OF_TESTS' | translate }}</div>
+              <div class="number-of-test">{{ numberOfTest }}</div>
+            </div>
+          </div>
+          <div class="section-content-item">
+            <div class="section-content__left">
+              <div class="section-header__left__title">{{ 'QIMA-LABS.CONFIRM_PARAMETERS.NUMBER_OF_FREE_OF_CHARGE' | translate }}</div>
+              <div class="number-of-test">{{ testResultData?.invoiceNumberOfFoc }}</div>
+            </div>
+          </div>
+          <div class="section-content-item">
+            <div class="section-content__left">
+              <div class="section-header__left__title">{{ 'QIMA-LABS.TEST_SET_UP.TEST_DETAIL.TEST_GENERAL_INFO_LIST.TEST_REPORTING_NAME' | translate }}</div>
+              <div class="number-of-test">{{ testResultData?.testReportingName || '--' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-result-table-container__section-content__report-allocation">
+        <div *ngIf="expandedSections.reportAllocationSection">
+          <!-- Tabs -->
+          <div class="no-result-table-container__tabs">
+            <app-tg-tabs
+              (tgTabsQimaTabClick)="onTabClick($event.tab)"
+              [tgTabsData]="reportTabs"
+            ></app-tg-tabs>
+          </div>
+          <div class="section-result">
+            <div class="section-header">
+              <div class="section-header__icon">
+                <img
+                  [src]="images.testResult"
+                  alt="test result"
+                  class="no-result-table-container__section-header__left__image"
+                />
+              </div>
+              <div class="section-header__title">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT' | translate }}
+              </div>
+            </div>
+
+            <div class="section-content">
+              <div class="section-content__left">
+                @if (!isEditTestResult) {
+                  <div>{{ currentReportAllocation?.testResultText || '--' }}</div>
+                } @else {
+                  <qima-input-select
+                    class="edit_control"
+                    [(ngModel)]="currentReportAllocation!.testResultId"
+                    [qimaInputSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT_PLACEHOLDER' | translate"
+                    [qimaInputSelectSize]="qimaInput.inputSize.MEDIUM"
+                    [qimaInputSelectIsDisabled]="false"
+                  >
+                    <qima-menu>
+                      <qima-menu-item-text
+                        *ngFor="let result of optionsMap['TEST_RESULT']"
+                        [qimaMenuItemTextLabel]="result.name | translate"
+                        [qimaMenuItemTextValue]="result.id"
+                      ></qima-menu-item-text>
+                    </qima-menu>
+                  </qima-input-select>
+                }
+              </div>
+
+              <div
+                *ngIf="!isCurrentReportLocked"
+                class="section-content__right test-result"
+              >
+                @if (!isEditTestResult) {
+                  <qima-button
+                    *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+                    (qimaButtonClick)="onEditTestResult()"
+                    [qimaButtonLabel]="'COMMON.EDIT' | translate"
+                    [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+                    [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+                    [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                    qimaTooltip
+                  ></qima-button>
+                } @else {
+                  <qima-button-icon
+                    [qimaButtonIconName]="qimaIcon.iconName.CANCEL"
+                    [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.SECONDARY_DESTRUCTIVE"
+                    [qimaButtonIconSize]="qimaButton.buttonSize.SMALL"
+                    (qimaButtonIconClick)="onEditTestResultComplete(false)"
+                  >
+                  </qima-button-icon>
+                  <qima-button
+                    (qimaButtonClick)="onEditTestResultComplete(true)"
+                    [qimaButtonIconName]="qimaIcon.iconName.TICK_CIRCLE"
+                    [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+                    [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+                    [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY_SUCCESS"
+                  ></qima-button>
+                }
+              </div>
+            </div>
+          </div>
+          <!-- Photo Upload Section -->
+
+          <div class="no-result-table-container__photo-section">
+            <app-photo-manage
+              (photoManageAfterSave)="afterSave()"
+              [photoManageTestIdInModal]="testIdInModal"
+              [photoManageAimsOrderId]="menuData?.aimsOrderId || ''"
+              [photoManageData]="currentReportAllocation?.reportSectionPhotoList || []"
+              [photoManageOrderId]="orderId"
+              [photoManageReportId]="currentReportAllocation?.id || ''"
+              [photoManageTestId]="testId"
+              [photoManageIsShowManageButton]="!isCurrentReportLocked"
+            ></app-photo-manage>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Report Allocation Section -->
+  </div>
+</div>

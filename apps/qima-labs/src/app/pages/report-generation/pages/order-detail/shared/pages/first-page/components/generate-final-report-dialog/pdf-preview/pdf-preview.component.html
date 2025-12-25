@@ -1,0 +1,53 @@
+<div class="pdf-preview">
+  @if (actualPdfUrl) {
+    <div class="pdf-preview__viewer">
+      <ngx-extended-pdf-viewer
+        #pdfViewer
+        [src]="actualPdfUrl"
+        [page]="1"
+        [height]="'100%'"
+        [textLayer]="true"
+        [showToolbar]="false"
+        [showHandToolButton]="false"
+        [showBorders]="false"
+        [sidebarVisible]="true"
+        [customSidebar]="customSidebar"
+        [activeSidebarView]="activeSidebarView"
+        class="pdf-preview__pdf-viewer"
+      ></ngx-extended-pdf-viewer>
+    </div>
+  } @else {
+    <div class="pdf-preview__empty">
+      <qima-icon
+        [qimaIconName]="qimaIcon.iconName.DOCUMENT"
+        [qimaIconSize]="qimaIcon.sizeMedium"
+      ></qima-icon>
+      <p>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.NO_PREVIEW_AVAILABLE' | translate }}</p>
+    </div>
+  }
+</div>
+
+<ng-template #customSidebar>
+  <div id="sidebarContainer">
+    <pdf-sidebar-content
+      [customThumbnail]="customThumbnail"
+      [hideSidebarToolbar]="true"
+    >
+    </pdf-sidebar-content>
+    <div id="sidebarResizer"></div>
+  </div>
+</ng-template>
+
+<ng-template #customThumbnail>
+  <a class="pdf-viewer-template">
+    <div
+      class="thumbnail custom-thumbnail"
+      data-page-number="PAGE_NUMBER"
+    >
+      <div class="thumbnail-text"></div>
+      <div class="image-container">
+        <img class="thumbnailImage" />
+      </div>
+    </div>
+  </a>
+</ng-template>

@@ -1,0 +1,432 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+/* CDK Drag and Drop Styles */
+.cdk-drag-placeholder {
+  opacity: 0.3;
+  background-color: $qima-color-neutral-mist;
+
+  tr {
+    background-color: $qima-color-neutral-mist !important;
+
+    td {
+      border: qima-pixels-to-em(2) dashed $qima-color-neutral-pearl;
+      background-color: transparent;
+    }
+  }
+}
+
+.cdk-drag-preview {
+  @include flex-layout(row, start, center);
+
+  box-sizing: border-box;
+  border-radius: qima-pixels-to-em($border-radius-spacing-base);
+  // @formatter:off
+  box-shadow:
+    0 qima-pixels-to-em(5) qima-pixels-to-em(5) qima-pixels-to-em(-3) rgba(0, 0, 0, 20%),
+    0 qima-pixels-to-em(8) qima-pixels-to-em(10) qima-pixels-to-em(1) rgba(0, 0, 0, 14%),
+    0 qima-pixels-to-em(3) qima-pixels-to-em(14) qima-pixels-to-em(2) rgba(0, 0, 0, 12%);
+  background-color: $qima-color-neutral-white;
+  opacity: 0.9;
+  max-width: 50vw;
+
+  td:not(.header-cell) {
+    padding: qima-pixels-to-em($qima-spacing-xs) qima-pixels-to-em($qima-spacing-s);
+    display: none;
+    box-shadow:
+      inset 0 1px 0 0 $qima-color-neutral-pearl,
+      inset -1px 0 0 0 $qima-color-neutral-pearl,
+      inset 0 -1px 0 0 $qima-color-neutral-pearl,
+      inset 1 0 0 0 $qima-color-neutral-pearl;
+
+    .cell-content {
+      @include flex-layout(row, start, center);
+
+      gap: qima-pixels-to-em($qima-spacing-base);
+    }
+  }
+
+  td:nth-child(-n + 3) {
+    padding: qima-pixels-to-em($qima-spacing-xs) qima-pixels-to-em($qima-spacing-s);
+    box-shadow:
+      inset 0 1px 0 0 $qima-color-neutral-pearl,
+      inset -1px 0 0 0 $qima-color-neutral-pearl,
+      inset 0 -1px 0 0 $qima-color-neutral-pearl,
+      inset 1 0 0 0 $qima-color-neutral-pearl;
+    width: 50vw !important;
+
+    .cell-content {
+      @include flex-layout(row, start, center);
+
+      gap: qima-pixels-to-em($qima-spacing-base);
+    }
+  }
+
+  .row-handle {
+    display: none;
+  }
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drop-list-dragging tr:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.result-table {
+  max-width: 100%;
+  overflow: auto auto;
+  position: relative;
+
+  input,
+  select,
+  textarea {
+    @include qima-font(14px);
+
+    max-width: 100%;
+    height: qima-pixels-to-em(48, 14);
+    transition: all 200ms ease;
+    box-sizing: border-box;
+    width: 100%;
+    border: none !important;
+    background: transparent;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    resize: none;
+    box-shadow: none !important;
+
+    &:focus {
+      background: transparent;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    &:disabled {
+      background-color: $qima-color-neutral-cloud;
+      border-color: $qima-color-neutral-mist;
+      color: $qima-color-neutral-seal;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+  }
+
+  // Specific styles for simple-select to avoid conflicts
+  .simple-select {
+    height: auto;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    max-width: 100%;
+    width: 100%;
+
+    .simple-select__input {
+      @include qima-font(14px);
+
+      height: qima-pixels-to-em(48, 14);
+      box-sizing: border-box;
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+
+  .field-value {
+    &.select-value,
+    &.text-value {
+      font-family: inherit;
+    }
+
+    &.display-value {
+      display: inline-block;
+      padding: qima-pixels-to-em($qima-spacing-base) qima-pixels-to-em($qima-spacing-xs);
+      background-color: $qima-color-neutral-cloud;
+      border: qima-pixels-to-em(1) solid $qima-color-neutral-mist;
+      border-radius: qima-pixels-to-em($border-radius-spacing-min);
+      font-family: inherit;
+      color: $qima-color-neutral-seal;
+      min-height: qima-pixels-to-em(22);
+      line-height: 1.4;
+    }
+
+    &.option-value {
+      font-weight: 600;
+
+      &.pass {
+        color: $qima-color-kiwi-500;
+      }
+
+      &.fail {
+        color: $qima-color-cherry-500;
+      }
+
+      &.pending {
+        color: $qima-color-orange-500;
+      }
+    }
+
+    &.default-value {
+      font-style: italic;
+    }
+  }
+
+  .result-table-container {
+    padding-bottom: qima-pixels-to-em($qima-spacing-min);
+    max-width: 100%;
+    width: 100%;
+    overflow: auto auto;
+    position: relative;
+    max-height: qima-pixels-to-em(500);
+
+    table {
+      @include qima-font(14px);
+
+      table-layout: fixed;
+      min-width: qima-pixels-to-em(600, 14);
+      border-collapse: collapse;
+
+      td.spacer {
+        padding: 0 !important;
+      }
+
+      td:not(.spacer) {
+        height: qima-pixels-to-em(58, 14);
+        padding: qima-pixels-to-em($qima-spacing-base, 14) qima-pixels-to-em($qima-spacing-xs, 14);
+        // @formatter:off
+        box-shadow:
+          inset 0 1px 0 0 $qima-color-neutral-pearl,
+          inset 0 0 0 0 $qima-color-neutral-pearl,
+          inset 0 0 0 0 $qima-color-neutral-pearl,
+          inset 1px 0 0 0 $qima-color-neutral-pearl;
+        user-select: none;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        box-sizing: border-box;
+
+        input,
+        select,
+        textarea {
+          user-select: text;
+          cursor: text;
+        }
+
+        &.header-cell:not(.header_test_parameter_casno) {
+          font-weight: 600;
+          background-color: $qima-color-neutral-mist;
+        }
+
+        &.header_test_point {
+          text-align: center;
+        }
+
+        &.selectable {
+          cursor: crosshair;
+          transition: background-color 200ms ease;
+        }
+
+        &.selected {
+          box-shadow: inset 0 0 0 1px $qima-color-pool-600 !important;
+        }
+
+        &.disabled {
+          background-color: $qima-color-neutral-cloud;
+          cursor: not-allowed;
+          opacity: 0.7;
+        }
+      }
+
+      td:has(.row-handle) {
+        padding-left: qima-pixels-to-em($qima-spacing-m, 14);
+      }
+
+      tr.readonly {
+        &:nth-child(odd) {
+          background-color: $qima-color-neutral-cloud;
+
+          td[class*='header_test_parameter'] {
+            background-color: $qima-color-neutral-cloud !important;
+          }
+        }
+
+        &:nth-child(even) {
+          background-color: $qima-color-neutral-white;
+
+          td[class*='header_test_parameter'] {
+            background-color: $qima-color-neutral-white !important;
+          }
+        }
+      }
+
+      tr {
+        td:last-child,
+        td.is-sticky {
+          // @formatter:off
+          box-shadow:
+            inset 0 1px 0 0 $qima-color-neutral-pearl,
+            inset -1px 0 0 0 $qima-color-neutral-pearl,
+            inset 0 0 0 0 $qima-color-neutral-pearl,
+            inset 1px 0 0 0 $qima-color-neutral-pearl;
+        }
+
+        &:last-child {
+          box-shadow: 0 1px 0 0 $qima-color-neutral-pearl;
+        }
+      }
+
+      .row-handle {
+        @include flex-layout(row, center, center);
+        @include qima-width(qima-pixels-to-em(16, 14));
+        @include qima-height(qima-pixels-to-em(36, 14));
+
+        border-radius: qima-pixels-to-em($border-radius-spacing-min, 14);
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 11;
+        background-color: transparent;
+        transition: background-color 200ms ease;
+
+        &__qima-icon {
+          opacity: 0.7;
+          transition: opacity 200ms ease;
+        }
+
+        &:hover {
+          cursor: move;
+          background-color: $qima-color-pool-500;
+          color: $qima-color-neutral-white;
+
+          &__qima-icon {
+            opacity: 1;
+          }
+        }
+      }
+
+      .row-operation__checkbox {
+        padding-left: qima-pixels-to-em($qima-spacing-base, 14);
+      }
+
+      .cell-content {
+        height: qima-pixels-to-em(58, 14);
+        max-height: qima-pixels-to-em(58, 14);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        word-wrap: break-word;
+        text-overflow: ellipsis;
+        word-break: break-word;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: flex-start;
+        overflow: hidden;
+        align-items: center;
+
+        .parameter-seq {
+          display: flex;
+          justify-content: flex-start;
+          align-items: center;
+          padding-right: qima-pixels-to-em($qima-spacing-base);
+          white-space: nowrap;
+        }
+
+        .parameter-name {
+          @include qima-font(14px, 600);
+          @include flex-layout(row, start);
+
+          max-height: 100%;
+        }
+
+        .preformatted-text {
+          white-space: pre-wrap;
+          word-wrap: break-word;
+          overflow-wrap: break-word;
+          max-width: qima-pixels-to-em(300);
+          border-radius: qima-pixels-to-em($qima-border-radius-min);
+        }
+      }
+
+      .cell-content.readonly {
+        height: unset !important;
+        max-height: unset !important;
+      }
+
+      td[colspan] {
+        .cell-content {
+          justify-content: center;
+        }
+      }
+
+      .decoration {
+        text-decoration: line-through;
+      }
+    }
+
+    .total-height-spacer {
+      position: absolute;
+      width: qima-pixels-to-em(1, 14);
+      visibility: hidden;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .freeze-column_op {
+      position: sticky;
+      left: 0;
+      z-index: 11;
+      background-color: rgba(251, 251, 251, 100%);
+
+      &::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        background-color: $qima-color-neutral-pearl;
+        z-index: 11;
+      }
+    }
+
+    .freeze-column_op:first-child {
+      padding-left: qima-pixels-to-em(16, 14);
+    }
+
+    .freeze_column_left_0 {
+      left: 0 !important;
+    }
+
+    .freeze-column_0 {
+      /* the number '50' need equal the value of columnDefaultWidths.operation in ts file */
+      left: qima-pixels-to-em(50, 14);
+      position: sticky;
+      z-index: 10;
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: qima-pixels-to-em(1.333, 14);
+        background-color: $qima-color-neutral-pearl;
+        z-index: 10;
+      }
+    }
+
+    .edit-mode .freeze-column_0 {
+      background-color: rgba(251, 251, 251, 100%);
+    }
+  }
+}
+
+.qima-menu-width-180 {
+  min-width: qima-pixels-to-em(180);
+  width: qima-pixels-to-em(180);
+
+  .qima-menu__empty {
+    display: none;
+  }
+}

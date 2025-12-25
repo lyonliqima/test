@@ -1,0 +1,172 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.batch-export-dialog {
+  @include flex-layout(column);
+
+  position: relative;
+  width: qima-pixels-to-em(356);
+  background: $qima-color-neutral-white;
+  border-radius: qima-pixels-to-em($border-radius-spacing-s);
+
+  &__header {
+    @include flex-layout(row, between, center);
+
+    padding: qima-pixels-to-em($qima-spacing-s) 0;
+
+    &__title {
+      font-size: qima-pixels-to-em(22);
+      line-height: qima-pixels-to-em(28, 22);
+      font-weight: normal;
+      color: $qima-color-neutral-carbon;
+      margin: 0;
+    }
+
+    &__close {
+      @include qima-width(qima-pixels-to-em(20));
+      @include qima-height(qima-pixels-to-em(20));
+
+      flex-shrink: 0;
+      margin-top: qima-pixels-to-em(-60);
+      margin-right: qima-pixels-to-em(-$qima-spacing-l);
+      cursor: pointer;
+      color: $qima-color-neutral-seal;
+      transition: color 300ms;
+
+      &:hover {
+        color: $qima-color-neutral-carbon;
+      }
+    }
+  }
+
+  &__content {
+    @include flex-layout(column);
+
+    padding-bottom: qima-pixels-to-em($qima-spacing-l);
+    gap: qima-pixels-to-em($qima-spacing-s);
+
+    &__field {
+      @include flex-layout(column);
+
+      gap: qima-pixels-to-em($qima-spacing-min);
+
+      &__label {
+        @include qima-font(14px);
+
+        padding: qima-pixels-to-em($qima-spacing-xs) 0;
+        color: $qima-color-neutral-seal;
+      }
+
+      &__control {
+        @include flex-layout(row, start, center);
+
+        min-height: qima-pixels-to-em(36);
+        border: solid qima-pixels-to-em(1) $qima-color-neutral-pearl;
+        border-radius: qima-pixels-to-em($border-radius-spacing-xs);
+        width: 100%;
+
+        .qima-input-search-select {
+          box-shadow: none !important;
+        }
+
+        .qima-input-dropdown-select,
+        .qima-input-search-select {
+          @include qima-height(qima-pixels-to-em(36));
+
+          box-shadow: none !important;
+          border: none !important;
+        }
+
+        &__select {
+          width: 100%;
+
+          /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+          ::ng-deep {
+            .multi-dropdown-select {
+              width: 100%;
+            }
+
+            .qima-input-select__input {
+              @include qima-font(14px);
+
+              color: $qima-color-neutral-seal;
+            }
+
+            .qima-badge {
+              height: qima-pixels-to-em(24);
+              min-height: qima-pixels-to-em(24);
+
+              .qima-badge__label {
+                font-size: qima-pixels-to-em(14);
+                line-height: qima-pixels-to-em(20, 14);
+                color: $qima-color-neutral-seal;
+              }
+            }
+          }
+        }
+
+        &__date-from-to {
+          @include flex-layout(row, between);
+
+          width: 100%;
+
+          .qima-input-date__calendar-icon {
+            display: none !important;
+          }
+
+          &__date-control {
+            flex: 4;
+
+            /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+            ::ng-deep {
+              .qima-input-date {
+                height: qima-pixels-to-em(36);
+                border: none !important;
+                box-shadow: none !important;
+
+                input {
+                  font-size: qima-pixels-to-em(14);
+                  line-height: qima-pixels-to-em(20, 14);
+                  height: qima-pixels-to-em(36);
+                  box-shadow: none !important;
+                  border: none !important;
+                  color: $qima-color-neutral-seal;
+                }
+
+                input::placeholder {
+                  color: $qima-color-neutral-seal;
+                }
+              }
+            }
+          }
+
+          &__to {
+            @include qima-width(qima-pixels-to-em(16));
+            @include flex-layout(row, center, center);
+            @include qima-font(12px);
+
+            color: $qima-color-neutral-seal;
+            vertical-align: middle;
+          }
+        }
+      }
+    }
+  }
+
+  &__footer {
+    @include flex-layout(row, end, center);
+
+    padding-top: qima-pixels-to-em($qima-spacing-m);
+    gap: qima-pixels-to-em($qima-spacing-s);
+    border-top: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+
+    /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+    ::ng-deep {
+      .qima-button {
+        font-size: qima-pixels-to-em(16);
+        line-height: qima-pixels-to-em(20, 16);
+      }
+    }
+  }
+}

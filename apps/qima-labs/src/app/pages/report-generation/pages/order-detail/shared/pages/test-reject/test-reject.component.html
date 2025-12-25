@@ -1,0 +1,360 @@
+<div class="test-reject-container">
+  <form
+    [formGroup]="rejectForm"
+    class="form"
+  >
+    <div
+      class="first-page section"
+      formGroupName="firstPageSection"
+    >
+      <div class="section-header">
+        <div class="icon-label">
+          <img [src]="firstPageIcon" />
+          <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.REPORT_ALLOCATION' | translate }}</span>
+        </div>
+      </div>
+      <div class="checkbox-container">
+        <div class="checkbox-title">
+          <qima-input-checkbox
+            formControlName="isShowRejectReason"
+            (qimaInputCheckboxClick)="onCheckboxChange()"
+          ></qima-input-checkbox>
+          <span
+            class="checkbox-label"
+            (click)="onLabelClick()"
+            >{{ 'Reject first page' }}</span
+          >
+        </div>
+        @if (firstPageHistory.length > 0) {
+          <div class="history-container">
+            @for (historyItem of firstPageHistory; track historyItem.timestamp) {
+              <ng-container
+                [ngTemplateOutlet]="rejectReason"
+                [ngTemplateOutletContext]="{ data: historyItem }"
+              ></ng-container>
+            }
+          </div>
+        }
+
+        @if (isShowRejectReason) {
+          <qima-input-textarea
+            formControlName="reason"
+            [qimaInputTextareaMaxLength]="1000"
+            [qimaInputTextareaHasValidators]="true"
+            [qimaInputTextareaPlaceholder]="'Please enter reject reason'"
+          ></qima-input-textarea>
+        }
+      </div>
+    </div>
+    <div class="test-sections section">
+      <div class="test-sections-header section-header">
+        <div class="icon-label">
+          <img [src]="testSectionsIcon" />
+          <span class="label">{{ 'QIMA-LABS.TEST_SET_UP.TEST' | translate }}</span>
+          <div class="counter-badge">{{ testSectionsCount }}</div>
+        </div>
+      </div>
+
+      <div
+        class="test-sections-content"
+        formArrayName="testSections"
+      >
+        <table class="test-sections-table">
+          <!-- Table Header -->
+          <thead class="table-header">
+            <tr>
+              <th class="header-cell checkbox-cell">
+                <qima-checkbox
+                  class="table-checkbox head-checkbox"
+                  [qimaCheckboxState]="headerCheckboxState"
+                  (qimaCheckboxClick)="onHeaderCheckboxClick()"
+                ></qima-checkbox>
+              </th>
+              <th class="header-cell test-name-cell">Test name</th>
+            </tr>
+          </thead>
+
+          <!-- Table Body -->
+          <tbody>
+            @for (testSection of testSections; track testSection.reportTestId; let i = $index) {
+              @if (testSectionsFormArray.length > i) {
+                <tr
+                  class="test-section-row"
+                  [class.no-border-bottom]="
+                    (testSectionHistoryMap[testSection.reportTestId] && testSectionHistoryMap[testSection.reportTestId]!.length > 0) ||
+                    testSectionSelectedMap[testSection.reportTestId]
+                  "
+                  [class.last-row]="
+                    !(testSectionHistoryMap[testSection.reportTestId] && testSectionHistoryMap[testSection.reportTestId]!.length > 0) &&
+                    !testSectionSelectedMap[testSection.reportTestId]
+                  "
+                  [formGroupName]="i"
+                >
+                  <td class="test-section-field checkbox-field">
+                    <qima-input-checkbox
+                      class="table-input-checkbox"
+                      formControlName="isSelected"
+                      (qimaInputCheckboxClick)="onTestSectionCheckboxChange(testSection.reportTestId)"
+                    ></qima-input-checkbox>
+                  </td>
+                  <td class="test-section-field test-name-field">
+                    <span
+                      class="test-name"
+                      (click)="onTestSectionLabelClick(testSection.reportTestId)"
+                    >
+                      {{ testSection.testName }}
+                    </span>
+                  </td>
+                </tr>
+
+                <!-- History row -->
+                @if (testSectionHistoryMap[testSection.reportTestId] && testSectionHistoryMap[testSection.reportTestId]!.length > 0) {
+                  <tr
+                    class="test-section-history-row"
+                    [class.last-row]="!testSectionSelectedMap[testSection.reportTestId]"
+                  >
+                    <td
+                      class="test-section-history-cell"
+                      colspan="2"
+                    >
+                      <div class="history-container">
+                        @for (historyItem of testSectionHistoryMap[testSection.reportTestId]; track historyItem.timestamp) {
+                          <ng-container
+                            [ngTemplateOutlet]="rejectReason"
+                            [ngTemplateOutletContext]="{ data: historyItem }"
+                          ></ng-container>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+
+                <!-- Reject reason row -->
+                @if (testSectionSelectedMap[testSection.reportTestId]) {
+                  <tr class="test-section-reason-row">
+                    <td
+                      class="test-section-reason-cell"
+                      colspan="2"
+                    >
+                      <div [formGroupName]="i">
+                        <qima-input-textarea
+                          formControlName="reason"
+                          [qimaInputTextareaMaxLength]="1000"
+                          [qimaInputTextareaHasValidators]="true"
+                          [qimaInputTextareaPlaceholder]="'Enter reject reason'"
+                        ></qima-input-textarea>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Photo Sections -->
+    <div class="photo-sections">
+      <div class="photo-sections-header section-header">
+        <div class="icon-label">
+          <img
+            [src]="photoIcon"
+            alt=""
+          />
+          <span class="label">Photo</span>
+          <span class="counter-badge">{{ photoSectionsCount }}</span>
+        </div>
+      </div>
+      <div class="photo-sections-content">
+        <div formArrayName="photoSections">
+          <table class="photo-sections-table">
+            <!-- Table Header -->
+            <thead class="table-header">
+              <tr>
+                @for (header of effectivePhotoTableHeaderData; track header.key || header.label || $index) {
+                  <th
+                    class="header-cell"
+                    [class.checkbox-cell]="header.type === 'checkbox'"
+                    [class.photo-cell]="header.type === 'photo'"
+                    [class.text-cell]="header.type === 'text'"
+                    [style.width]="header.width"
+                  >
+                    @if (header.type === 'checkbox') {
+                      <qima-checkbox
+                        class="table-checkbox head-checkbox"
+                        [qimaCheckboxState]="photoHeaderCheckboxState"
+                        (qimaCheckboxClick)="onPhotoHeaderCheckboxClick()"
+                      ></qima-checkbox>
+                    } @else {
+                      {{ header.label || '' }}
+                    }
+                  </th>
+                }
+              </tr>
+            </thead>
+
+            <!-- Table Body -->
+            <tbody>
+              @for (group of photoGroupsWithIndices; track group.sectionName) {
+                <!-- Section Header -->
+                <tr class="section-header">
+                  <td
+                    class="section-name-cell"
+                    colspan="3"
+                  >
+                    {{ group.sectionName }}
+                  </td>
+                </tr>
+
+                <!-- Photos in this section -->
+                @for (photoSection of group.photos; track photoSection.reportPhotoId; let i = $index) {
+                  @if (photoSectionsFormArray.length > group.startIndex + i) {
+                    <tr
+                      class="photo-section-row"
+                      [class.no-border-bottom]="
+                        (photoSectionHistoryMap[photoSection.reportPhotoId] && photoSectionHistoryMap[photoSection.reportPhotoId]!.length > 0) ||
+                        photoSectionSelectedMap[photoSection.reportPhotoId]
+                      "
+                      [class.last-row]="
+                        !(photoSectionHistoryMap[photoSection.reportPhotoId] && photoSectionHistoryMap[photoSection.reportPhotoId]!.length > 0) &&
+                        !photoSectionSelectedMap[photoSection.reportPhotoId]
+                      "
+                      [formGroupName]="group.startIndex + i"
+                    >
+                      @for (header of effectivePhotoTableHeaderData; track header.key || header.label || $index) {
+                        <td
+                          class="photo-section-field"
+                          [class.checkbox-field]="header.type === 'checkbox'"
+                          [class.photo-field]="header.type === 'photo'"
+                          [class.text-field]="header.type === 'text'"
+                          [style.width]="header.width"
+                        >
+                          @if (header.type === 'checkbox') {
+                            <qima-input-checkbox
+                              class="table-input-checkbox"
+                              formControlName="isSelected"
+                              (qimaInputCheckboxClick)="onPhotoSectionCheckboxChange(photoSection.reportPhotoId)"
+                            ></qima-input-checkbox>
+                          } @else if (header.type === 'photo') {
+                            <div
+                              class="photo-info"
+                              (click)="onPhotoSectionLabelClick(photoSection.reportPhotoId)"
+                            >
+                              <div class="photo-preview">
+                                <app-image-preview
+                                  [imagePreviewList]="[{ alt: photoSection.photoName, title: photoSection.photoName, url: photoSection.photoUrl }]"
+                                  [imagePreviewShowThumbnailBorder]="false"
+                                  imagePreviewThumbnailBorderRadius="4px"
+                                  imagePreviewThumbnailHeight="48px"
+                                  imagePreviewThumbnailWidth="48px"
+                                  (click)="$event.stopPropagation()"
+                                ></app-image-preview>
+                              </div>
+                              <div class="photo-details">
+                                <div class="photo-filename">
+                                  {{ photoSection.photoName }}
+                                  <img
+                                    *ngIf="photoSection.largeImage"
+                                    class="suffix-icon"
+                                    [src]="largeHoleIcon"
+                                  />
+                                </div>
+                                <div
+                                  *ngIf="photoSection.description"
+                                  class="photo-description"
+                                >
+                                  {{ photoSection.description }}
+                                </div>
+                              </div>
+                            </div>
+                          } @else if (header.type === 'text') {
+                            <span
+                              class="test-name"
+                              (click)="onPhotoSectionLabelClick(photoSection.reportPhotoId)"
+                            >
+                              {{ photoSection.testName || '--' }}
+                            </span>
+                          }
+                        </td>
+                      }
+                    </tr>
+
+                    <!-- History row -->
+                    @if (photoSectionHistoryMap[photoSection.reportPhotoId] && photoSectionHistoryMap[photoSection.reportPhotoId]!.length > 0) {
+                      <tr
+                        class="photo-section-history-row"
+                        [class.last-row]="!photoSectionSelectedMap[photoSection.reportPhotoId]"
+                      >
+                        <td
+                          class="photo-section-history-cell"
+                          [attr.colspan]="effectivePhotoTableHeaderData.length"
+                        >
+                          <div class="history-container">
+                            @for (historyItem of photoSectionHistoryMap[photoSection.reportPhotoId]; track historyItem.timestamp) {
+                              <ng-container
+                                [ngTemplateOutlet]="rejectReason"
+                                [ngTemplateOutletContext]="{ data: historyItem }"
+                              ></ng-container>
+                            }
+                          </div>
+                        </td>
+                      </tr>
+                    }
+
+                    <!-- Reject reason row -->
+                    @if (photoSectionSelectedMap[photoSection.reportPhotoId]) {
+                      <tr class="photo-section-reason-row">
+                        <td
+                          class="photo-section-reason-cell"
+                          [attr.colspan]="effectivePhotoTableHeaderData.length"
+                        >
+                          <div [formGroupName]="group.startIndex + i">
+                            <qima-input-textarea
+                              formControlName="reason"
+                              [qimaInputTextareaMaxLength]="1000"
+                              [qimaInputTextareaHasValidators]="true"
+                              [qimaInputTextareaPlaceholder]="'Enter reject reason'"
+                            ></qima-input-textarea>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  }
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Fixed Footer Buttons -->
+  <div class="footerButtons__container">
+    <qima-button
+      (qimaButtonClick)="onCancelClick()"
+      [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+    ></qima-button>
+    <qima-button
+      (qimaButtonClick)="onSubmitClick()"
+      [qimaButtonIsDisabled]="isSubmitDisabled"
+      [qimaButtonLabel]="'COMMON.SUBMIT' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+      [qimaButtonWidth]="qimaButton.buttonWidth.MIN"
+    ></qima-button>
+  </div>
+</div>
+
+<ng-template
+  #rejectReason
+  let-data="data"
+>
+  <div class="reject-reason-container">
+    <div class="reason-date">{{ data.timestamp | date: 'hh:mm:ss dd-MMM-YYYY' }}:</div>
+    <div class="reason-content">{{ data.content }}</div>
+  </div>
+</ng-template>

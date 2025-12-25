@@ -1,0 +1,471 @@
+<qima-input-file-select
+  (qimaInputFileSelectFilesChange)="onSelectFilesChange($event)"
+  [qimaInputFileSelectAccept]="accept"
+  style="display: none"
+  #qimaInputFileSelect
+></qima-input-file-select>
+
+<div
+  [appLoading]="isLoading"
+  class="first-page-container"
+>
+  <div class="head-container">
+    <span class="report-name">{{ firstPageData?.reportName }}</span>
+
+    <app-enum-badge
+      *ngIf="firstPageData?.overallRating"
+      [enumBadgeLabel]="firstPageData?.overallRating!"
+      class="overall-rating"
+      enumBadgeStyle="full"
+    ></app-enum-badge>
+  </div>
+
+  @if (historicalEmails && historicalEmails.length > 0) {
+    <div class="history-area">
+      <div class="history-header">
+        <ng-container *ngTemplateOutlet="iconHead; context: { iconSrc: emailFillIcon, title: 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.HISTORY' }"></ng-container>
+        <qima-button-icon
+          (qimaButtonIconClick)="toggleHistorySection()"
+          [qimaButtonIconName]="isHistoryExpanded ? qimaIcon.iconName.COLLAPSE : qimaIcon.iconName.EXPAND"
+          [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY"
+        ></qima-button-icon>
+      </div>
+
+      <div
+        class="history-content"
+        [class.history-content--expanded]="isHistoryExpanded"
+        [@expandCollapse]="historyExpandCollapseState"
+      >
+        @for (emailItem of historicalEmails; track emailItem.createTime) {
+          <app-history-email-card
+            [historyEmailCardData]="emailItem"
+            (historyEmailCardAttachmentClick)="downloadAttachment($event.attachment, $event.event)"
+            (historyEmailCardClick)="openHistoryEmailPreview($event)"
+          ></app-history-email-card>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="report-file-area">
+    <div class="report-file-header">
+      <ng-container *ngTemplateOutlet="iconHead; context: { iconSrc: folderIcon, title: 'COMMON.DOCUMENT' }"></ng-container>
+      <qima-button-icon
+        (qimaButtonIconClick)="toggleReportFileSection()"
+        [qimaButtonIconName]="isReportFileExpanded ? qimaIcon.iconName.COLLAPSE : qimaIcon.iconName.EXPAND"
+        [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY"
+      ></qima-button-icon>
+    </div>
+
+    <div
+      class="file-container"
+      [class.file-container--expanded]="isReportFileExpanded"
+      [@expandCollapse]="reportFileExpandCollapseState"
+    >
+      @if (firstPageData?.firstPageStatus === 'GENERATING') {
+        <div class="file-container__generating">
+          <app-file-card
+            [fileCardFileStatus]="firstPageData?.firstPageStatusText!"
+            [fileCardFileIcon]="firstPageIcon"
+            [fileCardFileType]="'REPORT_FIRST_PAGE'"
+          ></app-file-card>
+        </div>
+      } @else {
+        @if (firstPageData?.firstPageStatus !== 'GENERATION_FAILED') {
+          @for (file of firstPageData?.reportFiles; track file.fileUrl) {
+            <app-file-card
+              (fileCardActionClick)="onActionClick($event, file)"
+              (fileCardDownload)="onFileDownload(file)"
+              [fileCardActions]="
+                file.fileType === 'REPORT_FIRST_PAGE'
+                  ? firstPageData?.firstPageStatus === 'DEACTIVATED'
+                    ? []
+                    : firstPageActions
+                  : file.fileType === 'REPORT_FINAL_REPORT_PDF' && file.sourceWordFileUrl
+                    ? getPdfActions
+                    : getWordActions
+              "
+              [fileCardFileStatus]="
+                file.fileType === 'REPORT_TEST_RESULT' || file.fileType === 'REPORT_FINAL_REPORT_PDF' ? firstPageData?.pdfStatusText! : firstPageData?.firstPageStatusText!
+              "
+              [fileCardFileIcon]="firstPageIcon"
+              [fileCardFileName]="firstPageData?.firstPageStatus !== 'GENERATING' ? file.fileName : ''"
+              [fileCardFileType]="file.fileType"
+              [fileCardFileUrl]="file.fileUrl"
+              [fileCardFileReportType]="file.fileType === 'REPORT_FINAL_REPORT_PDF' ? firstPageData?.reportType! : ''"
+              [fileCardRejectReason]="firstPageData?.firstPageStatus === 'REQUIRES_RESUBMISSION' ? firstPageData?.rejectReason || '' : ''"
+              [fileCardUserAbout]="file.createTime"
+            ></app-file-card>
+          }
+        }
+      }
+    </div>
+  </div>
+  @if (firstPageData?.firstPageStatus === 'INITIAL' && firstPageData?.reportFiles?.length === 0) {
+    <div class="generating">
+      <div class="generating__text">
+        <span class="generating__text__hint__no-file">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATING_NO_FILE' | translate }}
+        </span>
+      </div>
+      <div class="generating__button">
+        <qima-button
+          (qimaButtonClick)="editFP()"
+          [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+        ></qima-button>
+      </div>
+    </div>
+  }
+  @if (firstPageData?.firstPageStatus === 'GENERATION_FAILED') {
+    <div class="generating-failed">
+      <div class="generating-failed__text">
+        <qima-icon [qimaIconName]="qimaIcon.iconName.ALERT"></qima-icon>
+        <span class="generating-failed__text__hint">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATION_FAILED' | translate }}
+        </span>
+      </div>
+      <div class="generating-failed__button">
+        <qima-button
+          *appUserPermission="['REPORTGENERATION:FIRSTPAGE:EDIT']"
+          (qimaButtonClick)="generate(true)"
+          [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.REGENERATE' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+        ></qima-button>
+      </div>
+    </div>
+  }
+
+  @if (isWordReportGenerating) {
+    <div class="generate-final-report">
+      <div class="generate-final-report__generating">
+        <img
+          class="generate-final-report__gif"
+          [src]="wordGeneratingGif"
+        />
+        <span class="generate-final-report__generating__text">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.WORD_GENERATING' | translate }}
+        </span>
+      </div>
+    </div>
+  } @else if (isWordReportGenerationFailed) {
+    <div class="generate-final-report">
+      <div class="generate-final-report__generating">
+        <img
+          class="generate-final-report__gif"
+          [src]="generationFailedGif"
+        />
+        <div class="generate-final-report__failed__button">
+          <span class="generate-final-report__failed__button__text">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.PROCESSING_FAILED' | translate }}
+          </span>
+          <qima-button
+            [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+            [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.RETRY' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+            (qimaButtonClick)="retry()"
+          ></qima-button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (isShowGenerateFinalReport) {
+    @if (finalReportPdfStatus === enumFinalReportPdfStatus.GENERATING) {
+      <div class="generate-final-report">
+        <div class="generate-final-report__generating">
+          <img
+            class="generate-final-report__gif"
+            [src]="generatingGif"
+          />
+          <span class="generate-final-report__generating__text">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.GENERATING_REPORT' | translate }}
+          </span>
+        </div>
+      </div>
+    } @else if (finalReportPdfStatus === enumFinalReportPdfStatus.GENERATION_FAILED) {
+      <div class="generate-final-report">
+        <div class="generate-final-report__failed">
+          <img
+            class="generate-final-report__gif"
+            [src]="generationFailedGif"
+          />
+          <div class="generate-final-report__failed__button">
+            <span class="generate-final-report__failed__button__text">
+              {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.GENERATION_FAILED' | translate }}
+            </span>
+            @if (firstPageData?.regenerateCount && firstPageData?.regenerateCount! >= 3) {
+              <span class="generate-final-report__failed__button__text__contact-support">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.CONTACT_SUPPORT' | translate }}
+              </span>
+            } @else {
+              <qima-button
+                [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.REGENERATE' | translate"
+                [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+                (click)="regenerateFinalReport()"
+              ></qima-button>
+            }
+          </div>
+        </div>
+      </div>
+    } @else if (finalReportPdfStatus === enumFinalReportPdfStatus.AWAITING_CONFIRMATION) {
+      @if (finalReportEsignatureStatus === enumFinalReportEsignatureStatus.IN_PROGRESS) {
+        <div class="generate-final-report">
+          <div class="generate-final-report__esignature-in-progress">
+            <img
+              class="generate-final-report__gif"
+              [src]="generatingGif"
+            />
+            <div class="generate-final-report__esignature-in-progress__button">
+              <span class="generate-final-report__esignature-in-progress__text">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.ESIGNATURE_IN_PROGRESS' | translate }}
+              </span>
+              @if (isShowRefreshButton) {
+                <qima-button
+                  [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                  [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.REFRESH' | translate"
+                  [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+                  (click)="refreshFinalReportPdfStatus()"
+                ></qima-button>
+              }
+            </div>
+          </div>
+        </div>
+      } @else if (finalReportEsignatureStatus === enumFinalReportEsignatureStatus.FAILED) {
+        <div class="generate-final-report">
+          <div class="generate-final-report__failed">
+            <img
+              class="generate-final-report__gif"
+              [src]="generationFailedGif"
+            />
+            <div class="generate-final-report__failed__button">
+              <span class="generate-final-report__failed__button__text">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.GENERATION_FAILED' | translate }}
+              </span>
+              <qima-button
+                [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.REGENERATE' | translate"
+                [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+                (click)="reConfirmFinalReport()"
+              ></qima-button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="generate-final-report">
+          <div class="generate-final-report__confirm">
+            <img
+              class="generate-final-report__gif"
+              [src]="previewGif"
+            />
+            <div class="generate-final-report__confirm__button">
+              <span class="generate-final-report__confirm__button__text">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.REPORT_GENERATED' | translate }}
+              </span>
+              <qima-button
+                [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+                [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+                (click)="confirmFinalReport()"
+              ></qima-button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  }
+
+  <div class="main-desc">
+    <div class="info-area">
+      <div class="info-header">
+        <ng-container *ngTemplateOutlet="iconHead; context: { iconSrc: infoIcon, title: 'COMMON.INFO' }"></ng-container>
+        <qima-button-icon
+          (qimaButtonIconClick)="toggleInfoSection()"
+          [qimaButtonIconName]="isInfoExpanded ? qimaIcon.iconName.COLLAPSE : qimaIcon.iconName.EXPAND"
+          [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY"
+        ></qima-button-icon>
+      </div>
+
+      <div
+        class="info-content"
+        [class.info-content--expanded]="isInfoExpanded"
+        [@expandCollapse]="infoExpandCollapseState"
+      >
+        @if (firstPageData?.firstPageStatus !== 'GENERATION_FAILED' && firstPageData?.firstPageStatus !== 'INITIAL') {
+          <div class="detail-info-container">
+            @for (item of detailInfoItems; track item.labelKey) {
+              <div class="detail-info-row">
+                <div class="detail-info-item">
+                  <span class="label">{{ item.labelKey | translate }}</span>
+                  @if (item.useInnerHTML) {
+                    <span
+                      class="value"
+                      [class]="item.cssClass || ''"
+                      [innerHTML]="item.value || '--'"
+                    ></span>
+                  } @else {
+                    <span
+                      class="value"
+                      [class]="item.cssClass || ''"
+                      >{{ item.value || '--' }}</span
+                    >
+                  }
+                </div>
+              </div>
+            }
+
+            <!--  TODO: hidden for now    -->
+            <!--      <div class="detail-info-row wide">-->
+            <!--        <div class="detail-info-item">-->
+            <!--          <span class="label">Mail subject</span>-->
+            <!--          <span class="value">{{ firstPageData?.reportMailSubject || '&#45;&#45;' }}</span>-->
+            <!--        </div>-->
+            <!--      </div>-->
+
+            <!--      <div class="detail-info-row">-->
+            <!--        <div class="detail-info-item">-->
+            <!--          <span class="label">Recipient</span>-->
+            <!--          <div class="recipient-chips">-->
+            <!--            @if (recipientChips.length > 0) {-->
+            <!--              @for (chip of recipientChips; track $index) {-->
+            <!--                <div class="chip">{{ chip }}</div>-->
+            <!--              }-->
+            <!--              @if (additionalRecipientsCount > 0) {-->
+            <!--                <div-->
+            <!--                  class="chip-count"-->
+            <!--                  qimaTooltip-->
+            <!--                  [qimaTooltipStyle]="qimaTooltip.style.DARK"-->
+            <!--                  [qimaTooltipPosition]="qimaTooltip.position.TOP_RIGHT"-->
+            <!--                  [qimaTooltipTemplate]="remainingRecipientsTooltip"-->
+            <!--                  [qimaTooltipStrategy]="qimaTooltip.strategy.ON_HOVER"-->
+            <!--                  [qimaTooltipHasArrow]="true"-->
+            <!--                >-->
+            <!--                  +{{ additionalRecipientsCount }}-->
+            <!--                </div>-->
+            <!--              }-->
+            <!--            } @else {-->
+            <!--              <span class="value">&#45;&#45;</span>-->
+            <!--            }-->
+            <!--          </div>-->
+            <!--        </div>-->
+            <!--      </div>-->
+            <!--    </div>-->
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="test-area">
+      <div class="test-area-header">
+        <ng-container *ngTemplateOutlet="iconHead; context: { icon: qimaIcon.iconName.LAB_TEST, title: 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.TEST' }"></ng-container>
+        @if (firstPageData && firstPageData.departmentTests && firstPageData.departmentTests.length > 0) {
+          <div class="test-area-actions">
+            <qima-button
+              *ngIf="firstPageData.firstPageStatus !== 'DEACTIVATED'"
+              (qimaButtonClick)="editTest()"
+              [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+              [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.EDIT_TEST' | translate"
+              [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+              [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+            ></qima-button>
+            <qima-button
+              (qimaButtonClick)="toggleAllTests()"
+              [qimaButtonIconName]="isAllTestsExpanded ? qimaIcon.iconName.COLLAPSE : qimaIcon.iconName.EXPAND"
+              [qimaButtonLabel]="(isAllTestsExpanded ? 'COMMON.COLLAPSE_ALL' : 'COMMON.EXPAND_ALL') | translate"
+              [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+              [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+            ></qima-button>
+          </div>
+        }
+      </div>
+      @if (!firstPageData?.departmentTests || firstPageData?.departmentTests?.length === 0) {
+        <app-empty-content [emptyContentMessage]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.TEST_EMPTY'"></app-empty-content>
+      } @else {
+        @for (test of firstPageData?.departmentTests; track test.department) {
+          <app-test-card
+            [testCardData]="test"
+            [testCardIsExpanded]="isAllTestsExpanded"
+          ></app-test-card>
+        }
+      }
+    </div>
+
+    <div class="photo-area">
+      <app-photo-manage
+        [photoManageData]="firstPageData?.reportPhotos || []"
+        [photoManageIsShowManageButton]="false"
+      ></app-photo-manage>
+      <!--  TODO: SAVE FOR PM CONFIRM     -->
+      <!--      <ng-container *ngTemplateOutlet="iconHead; context: { icon: qimaIcon.iconName.IMAGE, title: 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.PHOTO' }"></ng-container>-->
+
+      <!--      @if (photoSections && photoSections.length > 0) {-->
+      <!--        @for (section of photoSections; track section.sectionName) {-->
+      <!--          &lt;!&ndash; Photo section header with label icon and section name tag &ndash;&gt;-->
+      <!--          <div class="photo-section-header">-->
+      <!--            <qima-icon-->
+      <!--              class="photo-section-header__icon"-->
+      <!--              [qimaIconName]="qimaIcon.iconName.LABEL"-->
+      <!--            ></qima-icon>-->
+      <!--            <div class="photo-section-header__tag">-->
+      <!--              <div class="tag-content">{{ section.sectionName }}</div>-->
+      <!--            </div>-->
+      <!--          </div>-->
+
+      <!--          &lt;!&ndash; Photo cards container for this section &ndash;&gt;-->
+      <!--          <div class="photo-cards-container">-->
+      <!--            @for (photo of section.photos; track photo.fileId; let i = $index) {-->
+      <!--              <app-photo-card-->
+      <!--                [photoCardData]="photo"-->
+      <!--                [photoCardIsMainPhoto]="i === 0"-->
+      <!--                [photoCardShowDragHandle]="false"-->
+      <!--                [photoCardSectionName]="section.sectionName"-->
+      <!--                [photoCardShowThumbnailBorder]="false"-->
+      <!--                [photoCardShowLargeIcon]="!!photo.largeImage"-->
+      <!--                (photoCardDragStart)="onPhotoDragStart($event)"-->
+      <!--                (photoCardDropOn)="onPhotoDropOn($event)"-->
+      <!--              ></app-photo-card>-->
+      <!--            }-->
+      <!--          </div>-->
+      <!--        }-->
+      <!--      } @else {-->
+      <!--        <app-empty-content [emptyContentMessage]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.PHOTO_EMPTY'"></app-empty-content>-->
+      <!--      }-->
+    </div>
+  </div>
+
+  <ng-template
+    #iconHead
+    let-icon="icon"
+    let-title="title"
+    let-iconSrc="iconSrc"
+  >
+    <div class="title-container">
+      @if (iconSrc) {
+        <img
+          [alt]="title"
+          [ngSrc]="iconSrc"
+          width="20"
+          height="20"
+          class="title-container__icon"
+        />
+      } @else {
+        <qima-icon
+          [qimaIconName]="icon"
+          class="title-container__icon"
+        ></qima-icon>
+      }
+      <span class="title-container__text">{{ title | translate }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #remainingRecipientsTooltip>
+    <div class="remaining-recipients-tooltip">
+      @for (recipient of remainingRecipients; track $index) {
+        <div class="tooltip-recipient">{{ recipient }}</div>
+      }
+    </div>
+  </ng-template>
+</div>

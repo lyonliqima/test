@@ -1,0 +1,48 @@
+<div class="add-page-container">
+  <div class="add-page-content">
+    <!-- Auto batch generate button -->
+    <qima-button
+      (qimaButtonClick)="onAutoBatchGenerate()"
+      [qimaButtonIconName]="eQimaIconName.LANGUAGE_WORLD"
+      [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.AUTO_BATCH_GENERATE_LABEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+      [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+    ></qima-button>
+
+    <!-- Divider with "or" -->
+    <div class="divider-linked">
+      <div class="divider-line"></div>
+      <span class="divider-text">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.DIVIDER_OR' | translate }}</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- Manual generation section -->
+    <div class="manual-section">
+      <div class="generate-form-wrapper">
+        <div class="generate-form">
+          <span class="form-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE' | translate }}</span>
+          <qima-input-number
+            (keydown)="onKeyDown($event)"
+            [formControl]="pageCountControl"
+            [qimaInputNumberHasClearButton]="false"
+            [qimaInputNumberMinimum]="1"
+            [qimaInputNumberSize]="qimaInput.inputSize.MEDIUM"
+            [qimaInputNumberHasValidators]="true"
+          ></qima-input-number>
+          <span class="form-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.FIRST_PAGES_LABEL' | translate }}</span>
+        </div>
+        @if (pageCountControl.invalid && pageCountControl.touched) {
+          <span class="error-message">{{ pageCountErrorMessage | translate }}</span>
+        }
+      </div>
+      <qima-button
+        (qimaButtonClick)="onManualGenerate()"
+        [qimaButtonIconName]="eQimaIconName.ADD"
+        [qimaButtonIsDisabled]="isManualGenerateDisabled"
+        [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.GENERATE_MANUALLY' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+      ></qima-button>
+    </div>
+  </div>
+</div>

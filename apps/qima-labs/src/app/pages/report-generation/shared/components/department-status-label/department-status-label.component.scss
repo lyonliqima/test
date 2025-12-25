@@ -1,0 +1,25 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+.department-status-container {
+  display: flex;
+  flex-direction: column;
+  gap: qima-pixels-to-em(6);
+  padding-top: qima-pixels-to-em($qima-spacing-base);
+  padding-bottom: qima-pixels-to-em($qima-spacing-base);
+
+  .department-status-item {
+    @include qima-font-in-em(14);
+
+    font-weight: normal;
+    line-height: 1.2;
+    display: flex;
+
+    .status-text {
+      color: $qima-color-neutral-seal;
+    }
+
+    .status-prefix {
+      color: $qima-color-neutral-carbon;
+    }
+  }
+}

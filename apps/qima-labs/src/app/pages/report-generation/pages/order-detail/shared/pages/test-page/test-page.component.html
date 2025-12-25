@@ -1,0 +1,509 @@
+<div
+  [appLoading]="isLoading"
+  class="test-page"
+>
+  <div class="test-page__main">
+    @if (actionButtons) {
+      <app-test-page-header
+        #testPageHeader
+        [testPageHeaderParent]="this"
+        [testPageHeaderActions]="actionButtons"
+        [testPageHeaderOrderId]="orderId"
+        [testPageHeaderOrderTestId]="orderTestId"
+        [testPageHeaderReportIds]="reportIds"
+      ></app-test-page-header>
+    }
+    <!-- First row: General Info   -->
+    <div class="test-page__main__row-top">
+      <div class="test-page__main__general-info">
+        <div class="test-page__main__section">
+          <div class="test-page__main__section-header">
+            <div class="test-page__main__section-header__left">
+              <div class="test-page__main__section-header__left__icon">
+                <img
+                  [alt]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_SECTION' | translate"
+                  [src]="images.testSection"
+                  class="test-page__section-header__left__image"
+                />
+              </div>
+              <div class="test-page__main__section-header__left__title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_SECTION' | translate }}</div>
+            </div>
+            <div class="test-page__main__section-header__right">
+              <qima-button
+                *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+                (qimaButtonClick)="openResultGeneralInfoDialog()"
+                [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+                [qimaButtonIsDisabled]="!testResultData"
+                [qimaButtonLabel]="'COMMON.EDIT' | translate"
+                [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+                [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+              ></qima-button>
+            </div>
+          </div>
+
+          <div class="test-page__main__section-content">
+            <div class="test-page__main__info-grid">
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NUMBER_OF_TESTS' | translate }}</div>
+                <div class="test-page__main__info-value">{{ testResultData?.invoiceNumberOfTest || '0' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NUMBER_OF_FREE_OF_CHARGE' | translate }}</div>
+                <div class="test-page__main__info-value">{{ testResultData?.invoiceNumberOfFoc || '0' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SUB_CONTRACT_TEST_POINT' | translate }}
+                  <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.subContractTestPointTexts || '--' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SUB_CONTRACT_PARAMETER' | translate }}
+                  <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.subContractParameterTexts || '--' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_REPORTING_NAME' | translate }}</div>
+                <div class="test-page__main__info-value">{{ testResultData?.testReportingName || '--' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_METHOD' | translate }}</div>
+                <div class="test-page__main__info-value">{{ testResultData?.testMethodTexts || '--' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.NOTE' | translate }}<span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.note || '--' }}</div>
+                <div class="file-container">
+                  <div
+                    class="file-container__download"
+                    (click)="onDownloadClick(attachment)"
+                    *ngFor="let attachment of noteAttachments"
+                    appNgForTrackByUuid
+                  >
+                    <qima-icon
+                      class="info-icon"
+                      [qimaIconName]="qimaIcon.iconName.ATTACHMENT"
+                      [qimaIconSize]="qimaIcon.sizeMedium"
+                    ></qima-icon>
+                    <span
+                      qimaTooltip
+                      [qimaTooltipText]="attachment.fileName"
+                      class="file-name"
+                    >
+                      {{ attachment.fileName }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.REMARK' | translate }}
+                  <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.remark || '--' }}</div>
+
+                <div class="file-container">
+                  <div
+                    class="file-container__download"
+                    (click)="onDownloadClick(attachment)"
+                    *ngFor="let attachment of remarkAttachments"
+                    appNgForTrackByUuid
+                  >
+                    <qima-icon
+                      class="info-icon"
+                      [qimaIconName]="qimaIcon.iconName.ATTACHMENT"
+                      [qimaIconSize]="qimaIcon.sizeMedium"
+                    ></qima-icon>
+                    <span
+                      qimaTooltip
+                      [qimaTooltipText]="attachment.fileName"
+                      class="file-name"
+                    >
+                      {{ attachment.fileName }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.ANALYTICAL_METHOD' | translate }}
+                  <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.testAnalyticalMethodTexts || '--' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.SIMULANT' | translate }}
+                  <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.simulantText || '--' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEMPERATURE' | translate }}
+                  <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.temperatureText || '--' }}</div>
+              </div>
+
+              <div class="test-page__main__info-item">
+                <div class="test-page__main__info-label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DURATION' | translate }}
+                  <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                </div>
+                <div class="test-page__main__info-value">{{ testResultData?.durationText || '--' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- second row:   Report Allocation -->
+    <div class="test-page__main__row-top">
+      <div class="test-page__main__report-allocation">
+        <!-- Tabs Section -->
+        <div class="test-page__main__section">
+          <div
+            class="test-page__tabs"
+            *ngIf="reportTabs.length"
+          >
+            <app-tg-tabs
+              (tgTabsQimaTabClick)="onTabClick($event.tab)"
+              [tgTabsData]="reportTabs"
+            ></app-tg-tabs>
+          </div>
+          <div class="test-page__main__section-content padding-right-4">
+            <!-- Left Column: Allocation Info -->
+            <div class="test-page__main__allocation-left">
+              <div class="test-page__main__section-header">
+                <div class="test-page__main__section-header__left">
+                  <div class="test-page__main__section-header__left__icon">
+                    <img
+                      [src]="images.reportAllocation"
+                      alt="Report Allocation Section"
+                      class="test-page__section-header__left__image"
+                    />
+                  </div>
+                  <div class="test-page__main__section-header__left__title">
+                    {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.REPORT_ALLOCATION' | translate }}
+                  </div>
+                </div>
+                <div class="test-page__main__section-header__right">
+                  <qima-button
+                    *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+                    (qimaButtonClick)="openReportAllocationDialog()"
+                    [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+                    [qimaButtonIsDisabled]="!!testResultData?.reportAllocationList?.length || !currentReportAllocation"
+                    [qimaButtonLabel]="'COMMON.EDIT' | translate"
+                    [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+                    [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                  ></qima-button>
+                </div>
+              </div>
+              <div class="test-page__main__allocation-info">
+                <div class="test-page__main__allocation-info__row">
+                  <div class="test-page__main__allocation-info__row__item">
+                    <div class="test-page__main__allocation-info__row__item-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT' | translate }}</div>
+                    <div class="test-page__main__allocation-info__row__item-value">
+                      {{ currentReportAllocation?.testResultText || '--' }}
+                    </div>
+                  </div>
+                  <div
+                    class="test-page__main__allocation-info__row__item"
+                    *ngIf="testResultData?.reportTemplate?.resultTableObjectType === 'TEST_POINT'"
+                  >
+                    <div class="test-page__main__allocation-info__row__item-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_POINT' | translate }}</div>
+                    <div class="test-page__main__allocation-info__row__item-value">
+                      {{ currentReportAllocation?.reportTestPointText || '--' }}
+                    </div>
+                  </div>
+                  <div
+                    class="test-page__main__allocation-info__row__item"
+                    *ngIf="testResultData?.reportTemplate?.resultTableObjectType === 'STYLE'"
+                  >
+                    <div class="test-page__main__allocation-info__row__item-label">
+                      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_GROUP' | translate }}
+                      <img
+                        [src]="images.quantityFill"
+                        alt="style group"
+                        class="test-page__section-header__left__image"
+                        qimaTooltip
+                        [qimaTooltipIsVisible]="!!currentReportAllocation?.reportTestStyleGroupList?.length"
+                        [qimaTooltipTemplate]="styleTip"
+                      />
+                    </div>
+                    <div class="test-page__main__allocation-info__row__item-value style-group">
+                      @if (!currentReportAllocation?.reportTestStyleGroupList?.length) {
+                        {{ '--' }}
+                      } @else {
+                        @for (group of currentReportAllocation?.reportTestStyleGroupList || []; track $index) {
+                          <div
+                            qimaTooltip
+                            [qimaTooltipText]="group.styles | styleText: ', '"
+                          >
+                            {{ group.styleGroupName }}
+                          </div>
+                        }
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Additional fields moved from general-info -->
+                <div class="test-page__main__allocation-info__row">
+                  <div class="test-page__main__allocation-info__row__item">
+                    <div class="test-page__main__allocation-info__row__item-label">
+                      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.RESULT_TABLE_TITLE' | translate }}
+                      <span class="test-page__main__info-optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+                    </div>
+                    <div class="test-page__main__allocation-info__row__item-value">{{ currentReportAllocation?.resultTableTitle || '--' }}</div>
+                  </div>
+                </div>
+
+                <div class="test-page__main__allocation-info__row">
+                  <div class="test-page__main__allocation-info__row__item">
+                    <div class="test-page__main__allocation-info__row__item-label">
+                      {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_STATEMENT' | translate }}
+                    </div>
+                    <div class="test-page__main__allocation-info__row__item-value">
+                      @if (!!currentReportAllocation?.disclaimerChecked) {
+                        @if (currentReportAllocation?.emptyValueDescriptionChecked) {
+                          <div>
+                            <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.EMPTY_VALUE_DESCRIPTION_TEXT' | translate }}</span>
+                          </div>
+                        }
+                        @if (currentReportAllocation?.dataInformationChecked) {
+                          <div>
+                            <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_1_1' | translate }}</span>
+                            <span class="smoke"> {{ currentReportAllocation?.dataInformation }} </span>
+                            <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_1_3' | translate }}</span>
+                          </div>
+                        }
+                        @if (currentReportAllocation?.defectDescriptionChecked) {
+                          <div>
+                            <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_2_1' | translate }}</span>
+                            <span class="smoke">{{ currentReportAllocation?.defectDescription }}</span>
+                            <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_2_3' | translate }}</span>
+                          </div>
+                        }
+                        @if (currentReportAllocation?.disclaimerReportNumberChecked) {
+                          <div>
+                            <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_3_1' | translate }}</span>
+                            <span class="smoke">{{ currentReportAllocation?.disclaimerReportNumber }}</span>
+                            <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_3_3' | translate }}</span>
+                          </div>
+                        }
+                        @if (currentReportAllocation?.customDisclaimerChecked) {
+                          <div>
+                            <span [innerHTML]="(currentReportAllocation && currentReportAllocation.customDisclaimerText | replace: '\n' : '<br>') || '--'"></span>
+                          </div>
+                        }
+                        @if (currentReportAllocation?.customDisclaimerAttachmentChecked && currentReportAllocation?.customDisclaimerAttachments?.length) {
+                          <!--                          <span>{{ currentReportAllocation?.customDisclaimerAttachments?.[0]?.fileName }}</span>-->
+                          <div class="file-container">
+                            <div
+                              class="file-container__download"
+                              (click)="onDownloadClick(attachment)"
+                              *ngFor="let attachment of currentReportAllocation?.customDisclaimerAttachments"
+                              appNgForTrackByUuid
+                            >
+                              <qima-icon
+                                class="info-icon"
+                                [qimaIconName]="qimaIcon.iconName.ATTACHMENT"
+                                [qimaIconSize]="qimaIcon.sizeMedium"
+                              ></qima-icon>
+                              <span
+                                qimaTooltip
+                                [qimaTooltipText]="attachment.fileName"
+                                class="file-name"
+                              >
+                                {{ attachment.fileName }}
+                              </span>
+                            </div>
+                          </div>
+                        }
+                      } @else {
+                        {{ '--' }}
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="test-page__main__allocation-info__row">
+                  <div class="test-page__main__allocation-info__row__item">
+                    <div class="test-page__main__allocation-info__row__item-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT' | translate }}</div>
+                    <div class="test-page__main__allocation-info__row__item-value">
+                      <!-- void the null value-->
+                      @if (!!currentReportAllocation?.transferResult) {
+                        <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_1' | translate }} </span>
+                        <span class="smoke">{{ currentReportAllocation?.transferResultTestName }} </span>
+                        <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_3' | translate }} </span>
+                        <span class="smoke">{{ currentReportAllocation?.transferResultTestReportNumber }} </span>
+                        <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_5' | translate }} </span>
+                        <span class="smoke">{{ currentReportAllocation?.transferResultDate }}</span>
+                        <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_3_3' | translate }}</span>
+                      } @else {
+                        {{ '--' }}
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="test-page__main__allocation-info__row">
+                  <div class="test-page__main__allocation-info__row__item">
+                    <div class="test-page__main__allocation-info__row__item-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FAILURE_REMARK' | translate }}</div>
+                    <div
+                      class="test-page__main__allocation-info__row__item-value"
+                      [innerHTML]="(currentReportAllocation && currentReportAllocation.failureRemark | replace: '\n' : '<br>') || '--'"
+                    ></div>
+                  </div>
+                </div>
+                @if (currentReportAllocation?.additionalRemarkAttachments?.length || !!currentReportAllocation?.additionalRemarkText) {
+                  <div class="test-page__main__allocation-info__row">
+                    <div class="test-page__main__allocation-info__row__item">
+                      <div class="test-page__main__allocation-info__row__item-label">{{ currentReportAllocation?.additionalRemarkTitle }}</div>
+                      <div class="test-page__main__allocation-info__row__item-value">
+                        <div [innerHTML]="(currentReportAllocation && currentReportAllocation.additionalRemarkText | replace: '\n' : '<br>') || '--'"></div>
+                        <div class="file-container">
+                          <div
+                            class="file-container__download"
+                            (click)="onDownloadClick(attachment)"
+                            *ngFor="let attachment of currentReportAllocation?.additionalRemarkAttachments"
+                            appNgForTrackByUuid
+                          >
+                            <qima-icon
+                              class="info-icon"
+                              [qimaIconName]="qimaIcon.iconName.ATTACHMENT"
+                              [qimaIconSize]="qimaIcon.sizeMedium"
+                            ></qima-icon>
+                            <span
+                              qimaTooltip
+                              [qimaTooltipText]="attachment.fileName"
+                              class="file-name"
+                            >
+                              {{ attachment.fileName }}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Right Column: Photo Section -->
+            <div class="test-page__main__allocation-right">
+              <app-photo-manage
+                (photoManageAfterSave)="afterSave()"
+                [photoManageTestIdInModal]="testIdInModal"
+                [photoManageAimsOrderId]="menuData?.aimsOrderId || ''"
+                [photoManageData]="currentReportAllocation?.reportSectionPhotoList || []"
+                [photoManageOrderId]="orderId"
+                [photoManageReportId]="currentReportAllocation?.id || ''"
+                [photoManageTestId]="testId"
+                [photoManageIsShowManageButton]="!isCurrentReportLocked"
+                [photoManagePhotoAreaMaxHeight]="'300px'"
+              ></app-photo-manage>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second row: Result Form Section -->
+    <div class="test-page__main__result-form">
+      <div class="test-page__main__section">
+        <div class="test-page__main__section-header">
+          <div class="test-page__main__section-header__left">
+            <div class="test-page__main__section-header__left__icon">
+              <img
+                [src]="images.resultTable"
+                alt="Result Table Section"
+                class="test-page__section-header__left__image"
+              />
+            </div>
+            <div class="test-page__main__section-header__left__title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.RESULT_TABLE_SECTION' | translate }}</div>
+            <span
+              *ngIf="currentLockInfo && isCurrentUserLocked"
+              class="lock-badge"
+              qimaTooltip
+              [qimaTooltipText]="lockTooltipText"
+            >
+              <img
+                [src]="lockSelf"
+                alt="lock"
+                class="lock-badge__icon"
+              />
+            </span>
+          </div>
+          <div class="test-page__main__section-header__right">
+            <ng-container *ngIf="!isCurrentReportLocked">
+              <qima-button
+                *appUserPermission="['REPORTGENERATION:RESULTTABLE:EDIT']"
+                (qimaButtonClick)="openResultTableFormDialog()"
+                [qimaButtonIconName]="qimaIcon.iconName.EDIT"
+                [qimaButtonIsDisabled]="!testResultData?.resultTables?.length || (isResultTableLocked && !isCurrentUserLocked)"
+                [qimaButtonLabel]="'COMMON.EDIT' | translate"
+                [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+                [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+              ></qima-button>
+            </ng-container>
+          </div>
+        </div>
+
+        <div>
+          <!-- Lock component for Result Table Section -->
+          <app-test-assignment-lock
+            *ngIf="testResultData?.id"
+            [config]="lockConfig"
+            [objectId]="testResultData?.id || ''"
+            (testAssignmentLockInfoChange)="onLockInfoChange($event)"
+            [style]="{ display: isCurrentUserLocked ? 'none' : '' }"
+          ></app-test-assignment-lock>
+
+          <div
+            #resultTables
+            class="test-page__main__result-tables"
+            [class.fullscreen]="isFullScreen"
+          >
+            <!-- Result Tables -->
+            <app-result-tables
+              *ngIf="testResultData"
+              [attr.id]="testId"
+              [resultTablesIsEditMode]="false"
+              [resultTablesTablesData]="testResultData"
+            ></app-result-tables>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #styleTip>
+  <div class="style-group-tooltip">
+    @for (group of currentReportAllocation?.reportTestStyleGroupList; track $index) {
+      <!-- eslint-disable @angular-eslint/template/no-call-expression -->
+      <ul>
+        <li>{{ group.styleGroupName || '' }}</li>
+        <div class="style-item">{{ group.styles | styleText: ', ' }}</div>
+      </ul>
+    }
+  </div>
+</ng-template>

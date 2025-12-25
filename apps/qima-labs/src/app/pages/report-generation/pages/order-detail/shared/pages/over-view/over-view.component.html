@@ -1,0 +1,202 @@
+<div
+  [appLoading]="isLoading"
+  class="over-view"
+>
+  <div class="over-view-header">
+    <app-order-progress-with-img
+      [orderProgressHoldReason]="overviewData?.holdReason"
+      [orderProgressImages]="images"
+      [orderProgressStatus]="overviewData?.orderStatus!"
+    ></app-order-progress-with-img>
+  </div>
+  <div class="over-view-body">
+    <div
+      [ngClass]="{ empty: !overviewData?.reports?.length }"
+      class="left"
+    >
+      @if (overviewData?.reports?.length) {
+        <div class="section-header">
+          <div class="section-header-left">
+            <qima-icon
+              [qimaIconName]="qimaIcon.iconName.CHECKLIST"
+              [style.color]="qimaColor.pool.POOL_900"
+            ></qima-icon>
+            <span class="section-title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.REPORT' | translate }}</span>
+          </div>
+          <qima-button
+            (qimaButtonClick)="onSendReportsClick()"
+            [qimaButtonIconName]="qimaIcon.iconName.SHARE"
+            [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.SEND_REPORTS' | translate"
+            [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+            class="send-reports-btn"
+          ></qima-button>
+        </div>
+        @for (report of overviewData?.reports; track report.id) {
+          <ng-container *ngIf="report">
+            <ng-container *ngTemplateOutlet="card; context: { report: report }"></ng-container>
+          </ng-container>
+        }
+      } @else {
+        <app-empty-content
+          [emptyContentImage]="emptyImg"
+          [emptyContentMessage]="emptyText | translate"
+        ></app-empty-content>
+      }
+    </div>
+    <div class="right">
+      <div class="info-section">
+        <div class="section-header">
+          <qima-icon
+            [qimaIconName]="qimaIcon.iconName.INFORMATION"
+            [style.color]="qimaColor.pool.POOL_900"
+          ></qima-icon>
+          <span class="section-title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.INFO' | translate }}</span>
+        </div>
+        <div class="info-content">
+          <div class="info-item">
+            <div class="info-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.PRODUCT_DESCRIPTION' | translate }}</div>
+            <div class="info-value">{{ overviewData?.productDescription || '--' }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.SUBMITTER' | translate }}</div>
+            <div class="info-value">{{ overviewData?.submitter || '--' }}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.SUBMITTING_FOR' | translate }}</div>
+            <div class="info-value">{{ overviewData?.submittingFor || '--' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="member-section">
+        <div class="section-header">
+          <qima-icon
+            [qimaIconName]="qimaIcon.iconName.USER"
+            [style.color]="qimaColor.pool.POOL_900"
+          ></qima-icon>
+          <span class="section-title">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.MEMBER' | translate }}</span>
+        </div>
+        <div class="member-content">
+          <div class="member-item">
+            <div class="member-role">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.PM' | translate }}</div>
+            @for (pm of pmInfo; track pm.name) {
+              <div class="member-name">{{ pm.name }}</div>
+              @if (pm.details) {
+                <div class="member-detail">{{ pm.details }}</div>
+              }
+            }
+          </div>
+          <div class="member-item">
+            <div class="member-role">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.CS' | translate }}</div>
+            @for (csr of csrInfo; track csr.name) {
+              <div class="member-name">{{ csr.name }}</div>
+              @if (csr.details) {
+                <div class="member-detail">{{ csr.details }}</div>
+              }
+            }
+          </div>
+          <div class="member-item">
+            <div class="member-role">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.BOOKED_BY' | translate }}</div>
+            @for (booked of bookedByInfo; track booked.name) {
+              <div class="member-name">{{ booked.name }}</div>
+              @if (booked.details) {
+                <div class="member-detail">{{ booked.details }}</div>
+              }
+            }
+          </div>
+          <div class="member-item">
+            <div class="member-role">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.SIC' | translate }}</div>
+            @for (sic of sicInfo; track sic.name) {
+              <div class="member-name">{{ sic.name }}</div>
+              @if (sic.details) {
+                <div class="member-detail">{{ sic.details }}</div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template
+  #card
+  let-report="report"
+>
+  <div class="over-view-card">
+    <div class="order-header">
+      <div class="order-title">
+        <span
+          (click)="reportNameClick(report)"
+          class="order-id underline"
+          >{{ report.reportName }}</span
+        >
+      </div>
+    </div>
+    <div class="order-status-section">
+      <div class="status-row">
+        <div class="status-item">
+          <div class="status-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.FIRST_PAGE_STATUS' | translate }}</div>
+          <div>
+            <app-enum-dot-label [enumDotLabel]="report.firstPageStatusText"></app-enum-dot-label>
+          </div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.PDF_REPORT_STATUS' | translate }}</div>
+          <div>
+            <app-enum-dot-label [enumDotLabel]="report.pdfStatusText"></app-enum-dot-label>
+          </div>
+        </div>
+        <div class="status-item">
+          <div class="status-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.OVERALL_RATING' | translate }}</div>
+          <div>
+            @if (report.overallRating) {
+              <app-enum-badge
+                class="overall-rating"
+                [enumBadgeSize]="eQimaBadgeSize.MEDIUM"
+                [enumBadgeLabel]="report.overallRating"
+              ></app-enum-badge>
+            } @else {
+              --
+            }
+          </div>
+        </div>
+      </div>
+      <div class="status-row">
+        <div class="department-status">
+          <div class="status-label">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.DEPARTMENT_STATUS' | translate }}
+          </div>
+          <div class="status-value department-container">
+            @for (departmentItem of report.departmentStatusShow; track departmentItem.department) {
+              <div class="department-item">
+                <span class="department-label">{{ departmentItem.department }}:</span>
+                <span class="department-value">{{ departmentItem.state }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="due-dates-section">
+      <div class="due-date-item">
+        <div class="status-label">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.LAB_RESULT_DUE' | translate }}
+        </div>
+        <div class="status-value">{{ report.labResultDueDate || '--' }}</div>
+      </div>
+      <div class="due-date-item">
+        <div class="status-label">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.CLIENT_RESULT_DUE' | translate }}
+        </div>
+        <div class="status-value">{{ report.clientResultDueDate || '--' }}</div>
+      </div>
+      <div class="due-date-item">
+        <div class="status-label">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OVER_VIEW.REPORT_ISSUE_DUE' | translate }}
+        </div>
+        <div class="status-value">{{ report.reportIssueDate || '--' }}</div>
+      </div>
+    </div>
+  </div>
+</ng-template>

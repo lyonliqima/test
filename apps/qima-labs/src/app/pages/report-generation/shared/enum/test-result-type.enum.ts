@@ -1,0 +1,6 @@
+export enum ETestResultType {
+  GENERATE = 'GENERATE',
+  INITIAL = 'INITIAL',
+  MANUAL_UPLOAD = 'MANUL_UPLOAD',
+  NO_NEED = 'NO_NEED',
+}

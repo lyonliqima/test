@@ -1,0 +1,312 @@
+<div class="report-generation-report-filter">
+  <div
+    class="report-generation-report-filter__items-container"
+    [ngClass]="{ 'report-generation-report-filter__items-container-collapse': isCollapse }"
+  >
+    <!--ReportNumber -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.REPORT_NUMBER' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-type-to-search
+          (ngModelChange)="filterConditionChange($event, 'reportNumber')"
+          [(ngModel)]="queryParams.reportNumber"
+          (typeToSearchOnSelectItem)="onSelectItem($event)"
+          [appLoadingSize]="24"
+          [appLoading]="isQueryReportNumberLoading"
+          [typeToSearchDropDownDataSource]="searchReportNumberOptions"
+          [typeToSearchIsShowRightIcon]="false"
+          [typeToSearchPlaceHolder]="'ASSIGNMENT-LIST.FILTER.TYPE_TO_SEARCH' | translate"
+          data-cy="reportNumber"
+        ></app-type-to-search>
+      </div>
+    </div>
+
+    <!--Report Due -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.REPORT_DUE' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <div class="report-generation-report-filter__items-container__item__control__date-from-to">
+          <qima-input-date
+            [(ngModel)]="queryParams.reportDueFrom"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateHasClearButton]="true"
+            [qimaInputDateMaximum]="queryParams.reportDueTo"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="reportDueFrom"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+          <div class="report-generation-report-filter__items-container__item__control__date-from-to__to">{{ 'ASSIGNMENT-LIST.FILTER.TO' | translate }}</div>
+          <qima-input-date
+            [(ngModel)]="queryParams.reportDueTo"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateMinimum]="queryParams.reportDueFrom"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="reportDueTo"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+        </div>
+      </div>
+    </div>
+
+    <!--labResultDue -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.LAB_RESULT_DUE' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <div class="report-generation-report-filter__items-container__item__control__date-from-to">
+          <qima-input-date
+            [(ngModel)]="queryParams.labResultDueFrom"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateMaximum]="queryParams.labResultDueTo"
+            [qimaInputDateHasClearButton]="true"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="labResultDueFrom"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+          <div class="report-generation-report-filter__items-container__item__control__date-from-to__to">{{ 'ASSIGNMENT-LIST.FILTER.TO' | translate }}</div>
+          <qima-input-date
+            [(ngModel)]="queryParams.labResultDueTo"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateMinimum]="queryParams.labResultDueFrom"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="labResultDueTo"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+        </div>
+      </div>
+    </div>
+
+    <!--clientResultDue -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.CLIENT_RESULT_DUE' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <div class="report-generation-report-filter__items-container__item__control__date-from-to">
+          <qima-input-date
+            [(ngModel)]="queryParams.clientResultDueFrom"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateHasClearButton]="true"
+            [qimaInputDateMaximum]="queryParams.clientResultDueTo"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="clientResultDueFrom"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+          <div class="report-generation-report-filter__items-container__item__control__date-from-to__to">{{ 'ASSIGNMENT-LIST.FILTER.TO' | translate }}</div>
+          <qima-input-date
+            [(ngModel)]="queryParams.clientResultDueTo"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateMinimum]="queryParams.clientResultDueFrom"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="clientResultDueTo"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+        </div>
+      </div>
+    </div>
+
+    <!--Report issue date -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.REPORT_ISSUE_DATE' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <div class="report-generation-report-filter__items-container__item__control__date-from-to">
+          <qima-input-date
+            [(ngModel)]="queryParams.reportIssueDateFrom"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateHasClearButton]="true"
+            [qimaInputDateMaximum]="queryParams.reportIssueDateTo"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="reportIssueDateFrom"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+          <div class="report-generation-report-filter__items-container__item__control__date-from-to__to">{{ 'ASSIGNMENT-LIST.FILTER.TO' | translate }}</div>
+          <qima-input-date
+            [(ngModel)]="queryParams.reportIssueDateTo"
+            [qimaInputDateBorder]="qimaInput.inputBorder.NONE"
+            [qimaInputDateMinimum]="queryParams.reportIssueDateFrom"
+            [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+            data-cy="reportIssueDateTo"
+            class="report-generation-report-filter__items-container__item__control__date-from-to__date-control"
+          ></qima-input-date>
+        </div>
+      </div>
+    </div>
+    <!--OFFICE -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.OFFICE' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['office']"
+          (ngModelChange)="onMultiselectDone($event, 'office')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.OFFICE' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['OFFICE']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- first page status -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.FIRST_PAGE_STATUS' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['firstPageStatus']"
+          (ngModelChange)="onMultiselectDone($event, 'firstPageStatus')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.FIRST_PAGE_STATUS_HOLDER' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['FIRST_PAGE_STATUS']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+    <!-- Department status -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.DEPARTMENT_STATUS' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['departmentStatus']"
+          (ngModelChange)="onMultiselectDone($event, 'departmentStatus')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.DEPARTMENT_STATUS_HOLDER' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['DEPARTMENT_STATUS']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- PDF report status -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.PDF_REPORT_STATUS' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['pdfStatus']"
+          (ngModelChange)="onMultiselectDone($event, 'pdfStatus')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.PDF_REPORT_STATUS_HOLDER' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['PDF_STATUS']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- CS -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.CS' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <qima-input-text
+          [(ngModel)]="queryParams.cs"
+          [qimaInputTextBorder]="qimaInput.inputBorder.NONE"
+          [qimaInputTextHasClearButton]="true"
+          [qimaInputTextPlaceholder]="'ASSIGNMENT-LIST.FILTER.CS_HOLDER' | translate"
+          [qimaInputTextSize]="qimaInput.inputSize.MEDIUM"
+          data-cy="cs"
+        ></qima-input-text>
+      </div>
+    </div>
+
+    <!-- PM -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.PM' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <qima-input-text
+          [(ngModel)]="queryParams.pm"
+          [qimaInputTextBorder]="qimaInput.inputBorder.NONE"
+          [qimaInputTextHasClearButton]="true"
+          [qimaInputTextPlaceholder]="'ASSIGNMENT-LIST.FILTER.PM_HOLDER' | translate"
+          [qimaInputTextSize]="qimaInput.inputSize.MEDIUM"
+          data-cy="pm"
+        ></qima-input-text>
+      </div>
+    </div>
+
+    <!-- Submitting for -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.SUBMITTING_FOR' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-type-to-search
+          (ngModelChange)="filterConditionChange($event, 'submittingFor')"
+          (typeToSearchOnSelectItem)="getSelectSubmittingFor($event)"
+          [(ngModel)]="queryParams.submittingFor"
+          [appLoadingSize]="24"
+          [appLoading]="isQuerySubmittingForLoading"
+          [typeToSearchDropDownDataSource]="submittingForOptions"
+          [typeToSearchIsShowRightIcon]="false"
+          [typeToSearchOverlayWidth]="300"
+          [typeToSearchPlaceHolder]="'ASSIGNMENT-LIST.FILTER.TYPE_TO_SEARCH' | translate"
+          data-cy="submittingFor"
+        ></app-type-to-search>
+      </div>
+    </div>
+
+    <!-- Submitter -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.SUBMITTER' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-type-to-search
+          (ngModelChange)="filterConditionChange($event, 'submitter')"
+          (typeToSearchOnSelectItem)="getSelectSubmitter($event)"
+          [(ngModel)]="queryParams.submitter"
+          [appLoadingSize]="24"
+          [appLoading]="isQuerySubmitterLoading"
+          [typeToSearchDropDownDataSource]="submitterOptions"
+          [typeToSearchIsShowRightIcon]="false"
+          [typeToSearchOverlayWidth]="300"
+          [typeToSearchPlaceHolder]="'ASSIGNMENT-LIST.FILTER.TYPE_TO_SEARCH' | translate"
+          data-cy="submitter"
+        ></app-type-to-search>
+      </div>
+    </div>
+
+    <!-- Lab Code -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.LAB_CODE' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['labCode']"
+          (ngModelChange)="onMultiselectDone($event, 'labCode')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.LAB_CODE_HOLDER' | translate"
+          [dropdownSelectData]="optionTreeNodeMap['LAB_CODE']"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+
+    <!-- Report Generation Method -->
+    <div class="report-generation-report-filter__items-container__item">
+      <div class="report-generation-report-filter__items-container__item__label">{{ 'ASSIGNMENT-LIST.FILTER.REPORT_GENERATION_METHOD' | translate }}</div>
+      <div class="report-generation-report-filter__items-container__item__control">
+        <app-dropdown-select
+          class="multi-dropdown-select"
+          [(ngModel)]="queryParams['reportGenerationMethod']"
+          (ngModelChange)="onMultiselectDone($event, 'reportGenerationMethod')"
+          [dropdownSelectHasBorder]="false"
+          [dropdownSelectTagMaxWidth]="110"
+          [dropdownSelectSize]="qimaInput.inputSize.MEDIUM"
+          [dropdownSelectPlaceholder]="'ASSIGNMENT-LIST.FILTER.REPORT_GENERATION_METHOD_HOLDER' | translate"
+          [dropdownSelectData]="reportGenerationMethodOptions"
+          [dropdownSelectShowTooltip]="true"
+          [dropdownSelectMaxDisplayTags]="1"
+        ></app-dropdown-select>
+      </div>
+    </div>
+  </div>
+</div>

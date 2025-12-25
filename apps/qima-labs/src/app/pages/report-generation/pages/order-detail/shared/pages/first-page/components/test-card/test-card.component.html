@@ -1,0 +1,77 @@
+@if (data) {
+  <div class="test-card">
+    <!-- Header -->
+    <div class="test-card__header">
+      <div class="test-card__header__content">
+        <div class="test-card__header__title">
+          <span class="test-card__header__text">{{ data.department || 'Unknown Department' }}</span>
+          <span class="department-test-count">{{ data.tests.length || 0 }}</span>
+        </div>
+        <app-enum-dot-label [enumDotLabel]="data.departmentStatus || ''"></app-enum-dot-label>
+      </div>
+      <qima-button-icon
+        (qimaButtonIconClick)="toggleExpanded()"
+        [qimaButtonIconName]="isExpanded ? qimaIcon.iconName.COLLAPSE : qimaIcon.iconName.EXPAND"
+        [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY"
+        [attr.aria-expanded]="isExpanded"
+        [attr.aria-label]="isExpanded ? 'Collapse test details' : 'Expand test details'"
+      ></qima-button-icon>
+    </div>
+
+    <!-- Test List -->
+    <div
+      class="test-card__content"
+      [class.test-card__content--expanded]="isExpanded"
+      [@expandCollapse]="expandCollapseState"
+    >
+      @if (formattedTests && formattedTests.length > 0) {
+        <div class="test-card__tests">
+          @for (test of formattedTests; track test.testId) {
+            <div class="test-item">
+              <div class="test-item__name">{{ test.testName || 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.UNKNOWN_TEST' | translate }}</div>
+              <div class="test-item__bottom">
+                <div class="test-item__details">
+                  @if (test.reportTemplate.resultTableObjectType === 'STYLE') {
+                    <div class="test-item__detail">
+                      <span class="test-item__label"> {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_GROUP' | translate }} </span>
+                      <span class="test-item__value style-group">
+                        @if (!test?.reportTestStyleGroupList?.length) {
+                          {{ '--' }}
+                        } @else {
+                          @for (group of test.reportTestStyleGroupList || []; track $index) {
+                            <!-- eslint-disable @angular-eslint/template/no-call-expression -->
+                            <div
+                              qimaTooltip
+                              [qimaTooltipText]="group.styles | styleText: ' '"
+                            >
+                              {{ group.styleGroupName }}
+                            </div>
+                          }
+                        }
+                      </span>
+                    </div>
+                  } @else {
+                    <div class="test-item__detail">
+                      <span class="test-item__label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.TEST_POINT' | translate }}</span>
+                      <span class="test-item__value">{{ test.formattedTestPoints }}</span>
+                    </div>
+                  }
+
+                  <div class="test-item__detail">
+                    <span class="test-item__label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.TEST_RESULT' | translate }}</span>
+                    <span class="test-item__value">{{ test.testResultText || '--' }}</span>
+                  </div>
+                </div>
+                <div class="test-item__status">
+                  <app-enum-dot-label [enumDotLabel]="test.testResultStatusText || ''"></app-enum-dot-label>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="test-card__empty">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.NO_TESTS_AVAILABLE' | translate }}</div>
+      }
+    </div>
+  </div>
+}

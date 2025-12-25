@@ -1,0 +1,55 @@
+<!-- eslint-disable @angular-eslint/template/no-call-expression -->
+<header class="stepper">
+  <ng-container *ngFor="let step of steps; let i = index; last as isLast; trackBy: trackByIndex">
+    <button
+      type="button"
+      class="stepper__step"
+      [class.stepper__step--selected]="selectedIndex === i"
+      [class.stepper__step--completed]="step.completed"
+      [class.stepper__step--disabled]="!stepIsNavigable(i, step)"
+      [disabled]="isDisabled"
+      (click)="onStepClick(step, i)"
+    >
+      <ng-container *ngIf="step.completed && !step.hasError; then completed; else notCompleted"></ng-container>
+      <ng-template #completed>
+        @if (isShowIcon) {
+          <qima-icon
+            [qimaIconName]="icons.TICK_SMALL"
+            [qimaIconSize]="12"
+          ></qima-icon>
+        } @else {
+          {{ i + 1 }}
+        }
+      </ng-template>
+      <ng-template #notCompleted>{{ i + 1 }}</ng-template>
+      <span
+        class="step__error"
+        [class.step__error--active]="step.hasError"
+      >
+        <qima-icon
+          [qimaIconName]="icons.ALERT"
+          [qimaIconSize]="12"
+        ></qima-icon>
+      </span>
+
+      <span
+        class="step__label"
+        [class.step__label--selected]="selectedIndex === i"
+        [class.step__label--completed]="step.completed"
+        [class.step__label--disabled]="!stepIsNavigable(i, step)"
+      >
+        {{ step.stepLabel || step.label }}
+      </span>
+    </button>
+
+    <div
+      *ngIf="!isLast"
+      class="stepper__horizontal-line"
+      [class.stepper__horizontal-line--linear]="linear"
+      [class.stepper__horizontal-line--completed]="step.completed"
+      [class.stepper__horizontal-line--disabled]="!stepIsNavigable(i + 1, step)"
+    ></div>
+  </ng-container>
+</header>
+
+<div [ngTemplateOutlet]="selected ? selected.content : null"></div>

@@ -1,0 +1,246 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+$dialog-padding: qima-pixels-to-em(36);
+
+.report-allocation {
+  @include flex-layout(column);
+
+  gap: qima-pixels-to-em($qima-spacing-m);
+  padding: qima-pixels-to-em($qima-spacing-m) qima-pixels-to-em($qima-spacing-l) 0 qima-pixels-to-em($qima-spacing-m);
+  width: calc(100vw - 2 * #{$dialog-padding});
+  height: calc(100vh - 2 * #{$dialog-padding} - #{qima-pixels-to-em(72)});
+  box-sizing: border-box;
+
+  .border-bottom-1 {
+    border-bottom: 1px solid $qima-color-neutral-pearl;
+    padding-bottom: qima-pixels-to-em($qima-spacing-s);
+  }
+
+  .file-container {
+    padding-top: qima-pixels-to-em($qima-spacing-s);
+  }
+
+  &__title {
+    @include qima-font-in-em(22, 400);
+
+    color: $qima-color-neutral-carbon;
+  }
+
+  &__container {
+    @include flex-layout(column);
+
+    gap: qima-pixels-to-em($qima-spacing-m);
+    overflow-y: auto;
+    height: 100%;
+    flex: 1;
+  }
+
+  &__content {
+    @include flex-layout(column);
+
+    gap: qima-pixels-to-em($qima-spacing-s);
+    height: 100%;
+
+    &-info {
+      @include flex-layout(column);
+
+      gap: qima-pixels-to-em(16);
+      height: calc(100% - #{qima-pixels-to-em(48)} - #{qima-pixels-to-em($qima-spacing-s)});
+      overflow-y: auto;
+      padding-bottom: qima-pixels-to-em($qima-spacing-m);
+
+      &__row {
+        @include flex-layout(row, between);
+
+        gap: qima-pixels-to-em(16);
+        width: 100%;
+
+        &__item {
+          @include flex-layout(column);
+
+          gap: qima-pixels-to-em(4);
+          min-height: qima-pixels-to-em(48);
+          width: calc(100% - #{qima-pixels-to-em(8)});
+
+          &-label {
+            @include qima-font(14px, 400);
+
+            color: $qima-color-neutral-seal;
+          }
+
+          &-value {
+            @include qima-font(14px, 400);
+
+            color: $qima-color-neutral-carbon;
+          }
+
+          .check-item {
+            @include flex-layout(row);
+            @include qima-font(14px, 400);
+
+            color: $qima-color-neutral-seal;
+            gap: qima-pixels-to-em($qima-spacing-xs, 14);
+          }
+        }
+
+        &--flex {
+          @include flex-layout(row, start);
+
+          gap: qima-pixels-to-em(24);
+          width: 100%;
+
+          .report-allocation__content-info__row__item {
+            flex: 1;
+            width: auto;
+          }
+
+          :last-child {
+            padding-right: qima-pixels-to-em($qima-spacing-base);
+          }
+        }
+      }
+    }
+  }
+
+  &__footer {
+    @include flex-layout(row, end, end);
+    @include qima-height(qima-pixels-to-em(48));
+
+    gap: qima-pixels-to-em($qima-spacing-xs);
+    bottom: 0;
+  }
+
+  // Disclaimer section styles
+  .switcher-section {
+    @include flex-layout(column);
+
+    gap: qima-pixels-to-em($qima-spacing-s);
+
+    .switcher-header {
+      @include flex-layout(row, start, center);
+
+      gap: qima-pixels-to-em($qima-spacing-xs);
+    }
+
+    .switcher-content {
+      @include flex-layout(column);
+
+      gap: qima-pixels-to-em($qima-spacing-s);
+      margin-top: qima-pixels-to-em($qima-spacing-s);
+
+      .switcher-item.switcher-item-full {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: qima-pixels-to-em($qima-spacing-s);
+        align-items: flex-start;
+      }
+
+      .switcher-item {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: qima-pixels-to-em($qima-spacing-s);
+        align-items: start;
+
+        &__left {
+          @include flex-layout(column, start, start);
+
+          gap: qima-pixels-to-em($qima-spacing-xs);
+        }
+
+        &__right {
+          @include flex-layout(column, start, start);
+        }
+
+        .check_label {
+          @include flex-layout(row, start, start);
+
+          gap: qima-pixels-to-em($qima-spacing-s);
+          align-items: center;
+        }
+
+        .switcher-header {
+          @include flex-layout(row, start, center);
+
+          gap: qima-pixels-to-em($qima-spacing-xs);
+        }
+
+        .switcher-text {
+          flex: 1;
+          line-height: 1.4;
+
+          .smoke {
+            color: $qima-color-neutral-smoke;
+          }
+        }
+
+        .desc_text {
+          @include qima-font(14px);
+
+          color: $qima-color-neutral-carbon;
+
+          &:not(.no-cursor) {
+            cursor: pointer;
+          }
+
+          .smoke {
+            color: $qima-color-neutral-smoke;
+          }
+        }
+
+        // Input fields should take full width of their container
+        qima-input-text,
+        qima-input-date {
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  .dialog__body {
+    border-bottom: 1px solid $qima-color-neutral-pearl;
+  }
+
+  .error-message {
+    @include qima-font(12px);
+
+    color: $qima-color-cherry-500;
+    font-style: italic;
+    margin-top: qima-pixels-to-em($qima-spacing-xs, 12);
+  }
+
+  .additional-remark-section {
+    margin-top: qima-pixels-to-em($qima-spacing-xs);
+  }
+
+  .additional-remark-content {
+    @include flex-layout(column);
+
+    gap: qima-pixels-to-em($qima-spacing-s);
+
+    &_title {
+      @include flex-layout(row, start);
+
+      color: $qima-color-neutral-carbon;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+
+      &_label {
+        color: $qima-color-neutral-seal;
+      }
+
+      .edit_control {
+        @include qima-width(350px);
+      }
+
+      qima-icon {
+        color: $qima-color-pool-500 !important;
+        cursor: pointer;
+      }
+
+      &_optional {
+        color: $qima-color-neutral-seal !important;
+      }
+    }
+  }
+}

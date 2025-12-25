@@ -1,0 +1,64 @@
+<div class="divider"></div>
+
+<div class="history-email-preview-container">
+  <div class="email-info-section">
+    <div class="info-row">
+      <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.TO' | translate }}</span>
+      <div class="value">
+        <span
+          *ngFor="let email of toEmails; let last = last"
+          class="email-item"
+        >
+          {{ email }}<span *ngIf="!last">, </span>
+        </span>
+        <span *ngIf="toEmails.length === 0">N/A</span>
+      </div>
+    </div>
+
+    <div
+      *ngIf="ccEmails.length > 0"
+      class="info-row"
+    >
+      <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.CC' | translate }}</span>
+      <div class="value">
+        <span
+          *ngFor="let email of ccEmails; let last = last"
+          class="email-item"
+        >
+          {{ email }}<span *ngIf="!last">, </span>
+        </span>
+      </div>
+    </div>
+
+    <div class="info-row">
+      <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.SUBJECT' | translate }}</span>
+      <span class="value subject-text">{{ emailData?.reportEmail?.subject || 'N/A' }}</span>
+    </div>
+
+    @if (emailData?.reportEmail?.attachments && (emailData?.reportEmail?.attachments?.length || 0) > 0) {
+      <div class="info-row">
+        <span class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.ATTACHMENTS' | translate }}</span>
+        <div class="value">
+          @for (attachment of emailData?.reportEmail?.attachments || []; track attachment.id; let last = $last) {
+            <span class="attachment-name">{{ attachment?.fileName || '' }}</span>
+            @if (!last) {
+              <span>, </span>
+            }
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="email-preview-section">
+    <div class="preview-content">
+      <div class="message-section">
+        <div class="label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.MESSAGE' | translate }}</div>
+        <div
+          #emailContentDiv
+          class="html-preview-wrapper"
+        ></div>
+      </div>
+    </div>
+  </div>
+</div>

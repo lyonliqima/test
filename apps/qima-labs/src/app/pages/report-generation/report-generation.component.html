@@ -1,0 +1,157 @@
+<div class="report-generation">
+  <div class="report-generation__header">
+    <div class="report-generation__header__title">
+      <app-page-header [pageHeaderTitle]="'QIMA-LABS.REPORT_GENERATION.LIST.TITLE' | translate"></app-page-header>
+      <qima-tabs class="report-generation__header__title__tabs">
+        <qima-tab
+          (qimaTabClick)="onTabClick(tab)"
+          *ngFor="let tab of tabsData"
+          [qimaTabIsSelected]="tab.isSelected"
+          [qimaTabLabel]="tab.label | translate"
+          appNgForTrackByUuid
+        ></qima-tab>
+      </qima-tabs>
+    </div>
+    <div class="report-generation__header__icons">
+      <qima-badge
+        *ngIf="filterCounts > 0"
+        [qimaBadgeHasBorder]="false"
+        [qimaBadgeLabel]="filterCounts + ''"
+        [qimaBadgeSize]="qimaBadge.badgeSize.MEDIUM"
+        [qimaBadgeType]="qimaBadge.badgeType.RESULT"
+        class="report-generation__header__icons__badge"
+      ></qima-badge>
+
+      <div
+        (click)="search()"
+        [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.SEARCH' | translate"
+        class="report-generation__header__icons__item"
+        qimaTooltip
+      >
+        <qima-icon [qimaIconName]="qimaIcon.iconName.SEARCH"></qima-icon>
+      </div>
+      <div
+        (click)="clearFilter()"
+        [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.CLEAR' | translate"
+        class="report-generation__header__icons__item"
+        qimaTooltip
+      >
+        <img
+          [src]="eraseIcon"
+          alt="filter"
+        />
+      </div>
+      <div
+        (click)="saveAsDefault()"
+        [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.SAVE-DEFAULT' | translate"
+        class="report-generation__header__icons__item"
+        qimaTooltip
+      >
+        <qima-icon [qimaIconName]="qimaIcon.iconName.SAVE"></qima-icon>
+      </div>
+      <div
+        (click)="resetFilter()"
+        [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.RESET' | translate"
+        class="report-generation__header__icons__item"
+        qimaTooltip
+      >
+        <qima-icon [qimaIconName]="qimaIcon.iconName.UNDO"></qima-icon>
+      </div>
+      @if (isFilterCollapsed) {
+        <div
+          class="report-generation__header__icons__item"
+          qimaTooltip
+          [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.EXPAND' | translate"
+        >
+          <qima-icon
+            [qimaIconName]="qimaIcon.iconName.EXPAND"
+            (click)="expandCollapseFilter()"
+          >
+          </qima-icon>
+        </div>
+      } @else {
+        <div
+          class="report-generation__header__icons__item"
+          qimaTooltip
+          [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.COLLAPSE' | translate"
+        >
+          <qima-icon
+            [qimaIconName]="qimaIcon.iconName.COLLAPSE"
+            (click)="expandCollapseFilter()"
+          >
+          </qima-icon>
+        </div>
+      }
+
+      <qima-divider
+        [qimaDividerOrientation]="qimaDivider.orientation.VERTICAL"
+        class="report-generation__header__icons__divider"
+      ></qima-divider>
+      <div
+        (click)="onToggleCustomColumnsClick(true)"
+        [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.CUSTOM-COLUMNS' | translate"
+        class="report-generation__header__icons__item"
+        qimaTooltip
+      >
+        <img
+          [src]="operateIcon"
+          alt="filter"
+        />
+      </div>
+      <div
+        (click)="onExportClick()"
+        [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.LIST.BATCH_EXPORT_TEST_LIST' | translate"
+        class="report-generation__header__icons__item"
+        qimaTooltip
+      >
+        <qima-icon [qimaIconName]="qimaIcon.iconName.EXPORT_DATA"></qima-icon>
+      </div>
+    </div>
+  </div>
+  <div class="report-generation__filter">
+    <app-report-generation-report-filter
+      (reportGenerationReportEnterKeyPress)="onFilterEnterKeyPress()"
+      *ngIf="listType === 'REPORT'"
+      [reportGenerationReportFilterIsCollapse]="isFilterCollapsed"
+    ></app-report-generation-report-filter>
+
+    <app-report-generation-order-filter
+      (reportGenerationOrderEnterKeyPress)="onFilterEnterKeyPress()"
+      *ngIf="listType === 'ORDER'"
+      [reportGenerationOrderFilterIsCollapse]="isFilterCollapsed"
+    ></app-report-generation-order-filter>
+  </div>
+  <div class="report-generation__table">
+    <app-data-table
+      (dataTablePageSizeChange)="onPageSizeChange($event)"
+      (dataTablePaginationChange)="onPaginationChange($event)"
+      (dataTableRowClick)="onTableRowClick($event)"
+      (dataTableTableBackendSort)="onSortClick($event)"
+      *ngIf="isShowTable"
+      [dataTableActivePage]="activePage"
+      [dataTableEmptyMessage]="'COMMON.TABLE_EMPTY_MESSAGE' | translate"
+      [dataTableHeaders]="tableHeaders"
+      [dataTableHttpMethod]="httpMethod"
+      [dataTableIsPaginationVisible]="true"
+      [dataTableIsSuperMasterSelectorVisible]="true"
+      [dataTablePageSizes]="pageSizes"
+      [dataTableProcessedActionResult]="processedActionResult"
+      [dataTableRequestBody]="requestBody"
+      [dataTableTop]="top"
+      [dataTableUrl]="dataTableUrl"
+      class="report-generation__table__data"
+    >
+    </app-data-table>
+  </div>
+</div>
+<app-custom-fields
+  (customFieldsApply)="onApplySetTableHeaders($event)"
+  (customFieldsClose)="onToggleCustomColumnsClick()"
+  (customFieldsReset)="onCustomFieldsResetAction()"
+  *ngIf="isShowCustomColumnPanel"
+  [customFieldsCustomColumns]="lastCustomColumns"
+  [customFieldsIsVisible]="isShowCustomColumnPanel"
+  [customFieldsStoreKey]="customFieldsStoreKey"
+  [ngClass]="{ 'report-generation__custom-fields__isShow': isShowCustomColumnPanel }"
+  class="report-generation__custom-fields"
+></app-custom-fields>

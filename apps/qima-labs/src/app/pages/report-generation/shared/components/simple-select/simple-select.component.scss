@@ -1,0 +1,143 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+:host {
+  width: 100%;
+}
+
+.simple-select {
+  position: relative;
+  width: 100%;
+
+  &__input-wrapper {
+    @include flex-layout(center);
+
+    position: relative;
+    cursor: pointer;
+  }
+
+  &__input {
+    @include qima-font(14px);
+
+    width: 100%;
+    padding: qima-pixels-to-em($qima-spacing-xs, 14) qima-pixels-to-em($qima-spacing-xl, 14) qima-pixels-to-em($qima-spacing-xs, 14) qima-pixels-to-em($qima-spacing-s, 14);
+    border: qima-pixels-to-em(1, 14) solid $qima-color-neutral-pearl;
+    border-radius: qima-pixels-to-em(4, 14);
+    background-color: $qima-color-neutral-white;
+    cursor: pointer;
+    transition: border-color 200ms ease;
+
+    &:focus {
+      outline: none;
+      border-color: $qima-color-pool-500;
+      box-shadow: 0 0 0 qima-pixels-to-em(3, 14) rgba($qima-color-pool-500, 0.1);
+    }
+
+    &:disabled {
+      background-color: $qima-color-neutral-cloud;
+      cursor: not-allowed;
+      color: $qima-color-neutral-smoke;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: $qima-color-neutral-smoke;
+    }
+
+    &::placeholder {
+      color: $qima-color-neutral-smoke;
+    }
+  }
+
+  &__arrow {
+    @include flex-layout(row, center, center);
+
+    position: absolute;
+    right: qima-pixels-to-em($qima-spacing-s);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: $qima-color-neutral-seal;
+    transition: transform 200ms ease;
+
+    &.open {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    svg {
+      display: block;
+    }
+  }
+
+  &__dropdown {
+    width: 100%;
+  }
+
+  &__dropdown:has(.simple-select__option) {
+    background-color: $qima-color-neutral-white;
+    border: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+    border-radius: qima-pixels-to-em($border-radius-spacing-s);
+    box-shadow:
+      0 qima-pixels-to-em(4) qima-pixels-to-em(6) qima-pixels-to-em(-2) rgba(16, 24, 40, 3%),
+      0 qima-pixels-to-em(12) qima-pixels-to-em(16) qima-pixels-to-em(-4) rgba(16, 24, 40, 8%);
+    max-height: qima-pixels-to-em(240);
+    overflow-y: auto;
+    animation: slideDown 200ms ease;
+    min-width: qima-pixels-to-em(120);
+  }
+
+  &__option {
+    @include qima-font(14px);
+
+    padding: qima-pixels-to-em(10, 14) qima-pixels-to-em($qima-spacing-s, 14);
+    color: $qima-color-neutral-carbon;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+    border-bottom: 1px solid $qima-color-neutral-pearl;
+    min-height: qima-pixels-to-em(42, 14);
+    box-sizing: border-box;
+    vertical-align: middle;
+
+    &:hover {
+      background-color: $qima-color-pool-100;
+    }
+
+    &.selected {
+      background-color: $qima-color-pool-050;
+      color: $qima-color-pool-500;
+      font-weight: 600;
+    }
+
+    &:first-child {
+      border-top-left-radius: qima-pixels-to-em($border-radius-spacing-min, 14);
+      border-top-right-radius: qima-pixels-to-em($border-radius-spacing-min, 14);
+    }
+
+    &:last-child {
+      border-bottom-left-radius: qima-pixels-to-em($border-radius-spacing-min, 14);
+      border-bottom-right-radius: qima-pixels-to-em($border-radius-spacing-min, 14);
+    }
+  }
+
+  &.disabled {
+    .simple-select__input-wrapper {
+      cursor: not-allowed;
+    }
+
+    .simple-select__arrow {
+      color: $qima-color-neutral-smoke;
+    }
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(qima-pixels-to-em(-8));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

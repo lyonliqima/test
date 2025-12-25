@@ -1,0 +1,23 @@
+<div class="result-tables-container">
+  <!--TODO:stand alone field area--->
+
+  <!--result tables  area--->
+  @if (resultData) {
+    @for (table of resultData.resultTables; track table.seq; let tableIndex = $index) {
+      <div
+        class="result-tables-wrapper"
+        [class.readonly]="!isEditMode"
+        [class.single-table]="resultData.resultTables.length === 1"
+      >
+        <app-result-table
+          [resultTableTableData]="table"
+          [resultTableIsEditMode]="isEditMode"
+          [resultTableTableIndex]="tableIndex"
+          [resultTableMaxHeight]="resultData.resultTables.length === 1 ? dynamicTableHeight : null"
+          (parameterSelectionChange)="onParameterSelectionChange($event)"
+          (readyChange)="onTableReady($event, tableIndex)"
+        ></app-result-table>
+      </div>
+    }
+  }
+</div>

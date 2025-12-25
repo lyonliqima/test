@@ -1,0 +1,125 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.stepper {
+  display: flex;
+  align-items: center;
+  margin-bottom: $qima-spacing-xl;
+
+  &__step {
+    background: transparent;
+    color: $qima-color-neutral-seal;
+    cursor: pointer;
+    width: qima-pixels-to-em(24);
+    height: qima-pixels-to-em(24);
+    box-sizing: content-box;
+    padding: 0;
+    border: 2px solid;
+    border-radius: 50%;
+    position: relative;
+
+    &:hover:not(#{&}--disabled):not(#{&}--selected) {
+      color: $qima-color-pool-600;
+    }
+
+    &--selected {
+      @include qima-quick-transition(all);
+
+      border-color: $qima-color-pool-500;
+      background-color: $qima-color-pool-500;
+      color: $qima-color-neutral-white;
+
+      &:hover {
+        border-color: $qima-color-pool-600;
+        background-color: $qima-color-pool-600;
+      }
+    }
+
+    &--disabled {
+      color: $qima-color-neutral-smoke;
+      cursor: not-allowed;
+    }
+
+    &--completed:not(#{&}--selected) {
+      border-color: $qima-color-pool-500;
+      background-color: $qima-color-neutral-white;
+      color: $qima-color-pool-500;
+
+      &:hover:not(#{&}--disabled) {
+        border-color: $qima-color-pool-600;
+        color: $qima-color-pool-600;
+      }
+    }
+
+    .step__label {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: max-content;
+      max-width: qima-pixels-to-em(132);
+      padding-top: qima-pixels-to-em(28);
+      color: $qima-color-neutral-carbon;
+
+      &--selected,
+      &--completed {
+        color: $qima-color-pool-500;
+
+        &:hover {
+          color: $qima-color-pool-600;
+        }
+      }
+
+      &:hover:not(#{&}--disabled):not(#{&}--selected):not(#{&}--completed) {
+        color: $qima-color-pool-600;
+      }
+    }
+
+    .step__error {
+      $error-width: 12px;
+      $error-padding: 2px;
+      @include qima-quick-transition(opacity);
+
+      position: absolute;
+      width: $error-width;
+      height: $error-width;
+      top: qima-pixels-to-em($error-width, -2) - $error-padding;
+      right: qima-pixels-to-em($error-width, -2) - $error-padding;
+      background: $qima-color-neutral-white;
+      color: $qima-color-cherry-500;
+      padding: $error-padding;
+      border-radius: 50%;
+      // 👇 animation properties
+      opacity: 0;
+
+      &--active {
+        opacity: 1;
+      }
+    }
+  }
+
+  &__horizontal-line {
+    border-top-width: 2px;
+    border-top-style: solid;
+    flex: auto;
+    height: 0;
+    min-width: qima-pixels-to-em(100);
+    margin: 0 $qima-spacing-xs;
+    border-radius: 1px;
+    color: $qima-color-neutral-seal;
+
+    &--linear {
+      margin: 0;
+      border-radius: 0;
+    }
+
+    &--linear#{&}--completed {
+      color: $qima-color-pool-500;
+    }
+
+    &--linear#{&}--disabled {
+      color: $qima-color-neutral-smoke;
+    }
+  }
+}

@@ -1,0 +1,260 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.last-approval-modal-wrapper {
+  position: relative;
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown
+  ::ng-deep {
+    .dialog-header__title {
+      margin-bottom: qima-pixels-to-em($qima-spacing-s);
+    }
+
+    .dialog-header__close {
+      top: qima-pixels-to-em(-28px);
+      right: qima-pixels-to-em(-22px);
+    }
+  }
+}
+
+.last-approval-modal {
+  display: flex;
+  flex-direction: column;
+  gap: qima-pixels-to-em($qima-spacing-s);
+  max-height: 70vh;
+  overflow-y: auto;
+
+  .header-section {
+    background-color: $qima-color-neutral-cloud;
+    border-radius: qima-pixels-to-em(8);
+    padding: qima-pixels-to-em(12);
+
+    &.overall-conflict {
+      background-color: $qima-color-neutral-cloud;
+    }
+
+    &.overall-pass {
+      background-color: $qima-color-kiwi-100;
+
+      .status-text {
+        color: $qima-color-kiwi-600;
+      }
+    }
+
+    &.overall-fail {
+      background-color: $qima-color-cherry-100;
+
+      .status-text {
+        color: $qima-color-cherry-600;
+      }
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: qima-pixels-to-em(16);
+
+      .title {
+        font-weight: bolder;
+        font-size: qima-pixels-to-em(16);
+        color: $qima-color-neutral-carbon;
+        margin: 0;
+        white-space: nowrap;
+      }
+
+      .status-indicator {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: qima-pixels-to-em($qima-spacing-xs);
+
+        .test-result-dropdown {
+          min-width: qima-pixels-to-em(400);
+          width: 100%;
+        }
+
+        .status-icon-container {
+          display: flex;
+        }
+
+        .status-text {
+          @include qima-font(22px, 600);
+        }
+      }
+    }
+  }
+
+  .conflict-result {
+    display: flex;
+    align-items: flex-start;
+    box-sizing: border-box;
+    padding: qima-pixels-to-em(12) qima-pixels-to-em(16);
+    border-radius: qima-pixels-to-em(8);
+    background-color: $qima-color-orange-100;
+    gap: qima-pixels-to-em($qima-spacing-xs);
+
+    &-icon {
+      color: $qima-color-orange-500;
+    }
+
+    &-text {
+      color: $qima-color-orange-900;
+    }
+  }
+
+  .table-section {
+    width: 100%;
+
+    .approval-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-spacing: 0;
+
+      thead {
+        tr {
+          th {
+            background: $qima-color-neutral-white;
+            border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+            padding: qima-pixels-to-em(8);
+            height: qima-pixels-to-em(48);
+            vertical-align: middle;
+
+            &.header-test {
+              display: flex;
+              align-items: center;
+              gap: qima-pixels-to-em(8);
+            }
+
+            &.header-rating {
+              width: qima-pixels-to-em(306);
+              text-align: left;
+            }
+
+            .header-label {
+              font-weight: bolder;
+              font-size: qima-pixels-to-em(14);
+              color: $qima-color-neutral-carbon;
+            }
+
+            .sort-icons {
+              display: flex;
+              flex-direction: column;
+              gap: qima-pixels-to-em(4);
+              padding: qima-pixels-to-em(4);
+
+              .sort-up,
+              .sort-down {
+                width: qima-pixels-to-em(8);
+                height: qima-pixels-to-em(6);
+                background: $qima-color-neutral-pearl;
+                clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+              }
+
+              .sort-down {
+                transform: rotate(180deg);
+              }
+            }
+          }
+        }
+      }
+
+      tbody {
+        .group-header-row {
+          .group-header {
+            padding: qima-pixels-to-em(6) qima-pixels-to-em(8);
+            background: $qima-color-neutral-cloud;
+            border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+            height: qima-pixels-to-em(20);
+
+            .group-name {
+              font-weight: bolder;
+              font-size: qima-pixels-to-em(12);
+              color: $qima-color-neutral-carbon;
+            }
+          }
+        }
+
+        .data-row {
+          border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+
+          .cell-test {
+            width: qima-pixels-to-em(517);
+            padding: qima-pixels-to-em(6) qima-pixels-to-em(8);
+            vertical-align: middle;
+
+            .test-text {
+              font-weight: normal;
+              font-size: qima-pixels-to-em(14);
+              color: $qima-color-neutral-seal;
+              display: block;
+              word-wrap: break-word;
+
+              &.test-link {
+                font-weight: bolder;
+                color: $qima-color-pool-500;
+              }
+            }
+          }
+
+          .cell-rating {
+            width: qima-pixels-to-em(306);
+            padding: qima-pixels-to-em(16) qima-pixels-to-em(8);
+            vertical-align: middle;
+
+            .status-badge-container {
+              display: flex;
+              align-items: center;
+
+              .status-badge {
+                font-weight: bolder;
+                font-size: qima-pixels-to-em(14);
+                border-radius: qima-pixels-to-em(4);
+
+                &.status-pass {
+                  color: $qima-color-kiwi-500;
+                }
+
+                &.status-fail {
+                  color: $qima-color-cherry-500;
+                }
+
+                &.status-pass-info {
+                  color: $qima-color-neutral-seal;
+                }
+
+                &.status-in-progress {
+                  color: $qima-color-pool-600;
+                  position: relative;
+
+                  &::before {
+                    content: '';
+                    position: absolute;
+                    left: qima-pixels-to-em(-2);
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: qima-pixels-to-em(6);
+                    height: qima-pixels-to-em(6);
+                    background: $qima-color-pool-500;
+                    border-radius: 50%;
+                  }
+                }
+
+                &.status-default {
+                  color: $qima-color-neutral-seal;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.foot-confirm {
+  display: flex;
+  gap: qima-pixels-to-em($qima-spacing-s);
+  padding-top: qima-pixels-to-em($qima-spacing-m);
+}

@@ -1,0 +1,17 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.lab-code-container {
+  @include qima-font(14px);
+
+  .label {
+    display: flex;
+    align-items: center;
+    min-height: qima-pixels-to-em(24, 14);
+    padding: qima-pixels-to-em($qima-spacing-min) qima-pixels-to-em($qima-spacing-xs);
+    background-color: $qima-color-pool-100;
+    color: $qima-color-pool-900;
+    border-radius: $qima-chip-radius-small;
+  }
+}

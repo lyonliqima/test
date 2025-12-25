@@ -1,0 +1,61 @@
+<div
+  class="simple-select"
+  [class.disabled]="isDisabled"
+  cdkOverlayOrigin
+  #overlayOrigin="cdkOverlayOrigin"
+>
+  <div class="simple-select__input-wrapper">
+    <input
+      type="text"
+      class="simple-select__input"
+      [value]="searchText"
+      [placeholder]="placeholder"
+      [disabled]="isDisabled"
+      (input)="onInputChange($event)"
+      (click)="onInputClick($event)"
+      autocomplete="off"
+    />
+    <span
+      class="simple-select__arrow"
+      [class.open]="isOpen"
+    >
+      <svg
+        width="12"
+        height="8"
+        viewBox="0 0 12 8"
+        fill="none"
+      >
+        <path
+          d="M1 1L6 6L11 1"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  </div>
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="overlayOrigin"
+  [cdkConnectedOverlayOpen]="isOpen"
+  [cdkConnectedOverlayHasBackdrop]="false"
+  [cdkConnectedOverlayPositions]="overlayPositions"
+  [cdkConnectedOverlayWidth]="overlayWidth"
+>
+  <div
+    class="simple-select__dropdown"
+    *ngIf="filteredOptions.length > 0"
+  >
+    <div
+      class="simple-select__option"
+      *ngFor="let option of filteredOptions"
+      [class.selected]="option.optionValue === value"
+      (click)="selectOption(option, $event)"
+    >
+      {{ option.optionValue }}
+    </div>
+  </div>
+</ng-template>

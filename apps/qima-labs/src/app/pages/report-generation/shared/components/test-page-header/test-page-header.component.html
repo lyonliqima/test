@@ -1,0 +1,66 @@
+<!-- eslint-disable @angular-eslint/template/no-call-expression -->
+<div class="test-page-header">
+  @if (isShowHeader) {
+    <div class="test-page-header__title-section">
+      <div class="test-page-header__title-left">
+        <div class="test-page-header__title-section-title">
+          <app-test-name
+            [testName]="tesResultHeaderData?.testName || ''"
+            [testId]="testId"
+            [workflowStatus]="tesResultHeaderData?.workflowStatus"
+            [hasUnderline]="true"
+            [isClickable]="true"
+            [tooltipText]="'COMMON.JUMP_TO_TEST_SETUP' | translate"
+          ></app-test-name>
+        </div>
+        <div class="test-page-header__link-icon">
+          <qima-button-icon
+            (qimaButtonIconClick)="navigateToReportPreparation()"
+            [qimaButtonIconName]="qimaIcon.iconName.LINK"
+            [qimaButtonIconStyle]="qimaButton.buttonIconStyle.TERTIARY"
+            [qimaTooltipText]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.LINK_TO_REPORT_PREPARATION' | translate"
+            qimaTooltip
+          ></qima-button-icon>
+        </div>
+      </div>
+      <div class="test-page-header__title-status">
+        <app-enum-dot-label [enumDotLabel]="tesResultHeaderData?.testResultStatusText || ''"></app-enum-dot-label>
+      </div>
+    </div>
+  }
+  <div
+    class="test-page-header__buttons"
+    [class.center]="!isShowHeader"
+  >
+    @for (button of actions; track button.id) {
+      @if (button.isVisible !== false) {
+        <qima-button
+          *appUserPermission="button.permission || ['REPORTGENERATION:RESULTTABLE:EDIT']"
+          (qimaButtonClick)="onButtonClick(button.id, button)"
+          [qimaButtonIconName]="getButtonIconName(button.iconName)"
+          [qimaButtonLabel]="button.label | translate"
+          [qimaButtonSize]="getButtonSize(button.buttonSize, qimaButton.buttonSize.SMALL)"
+          [qimaButtonStyle]="getButtonStyle(button.buttonStyle, qimaButton.buttonStyle.SECONDARY)"
+          [qimaButtonIsDisabled]="button.isDisabled"
+        ></qima-button>
+      }
+    }
+  </div>
+
+  @if (tesResultHeaderData?.testResultStatus === testResultStatusEnum.REQUIRES_RESUBMISSION && tesResultHeaderData?.testResultRejectReason) {
+    <div class="test-page-header__reject-reason">
+      <qima-icon
+        class="test-page-header__reject-reason__error-icon"
+        [qimaIconName]="qimaIcon.iconName.ERROR_FILLED"
+        [qimaIconSize]="qimaIcon.sizeMedium"
+      ></qima-icon>
+      <div class="test-page-header__reject-reason-text">
+        <span class="test-page-header__reject-reason-text__label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.REJECT_REASON' | translate }}</span>
+        <span
+          class="test-page-header__reject-reason-text__value"
+          [innerHTML]="tesResultHeaderData?.testResultRejectReason"
+        ></span>
+      </div>
+    </div>
+  }
+</div>

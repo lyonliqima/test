@@ -1,0 +1,75 @@
+@if (data) {
+  <div
+    class="photo-card"
+    [class.dragging]="isDragging"
+    [class.drag-over]="isDragOver"
+    [draggable]="shouldShowDragHandle"
+    (dragstart)="onDragStart($event)"
+    (dragend)="onDragEnd()"
+    (dragenter)="onDragEnter()"
+    (dragleave)="onDragLeave()"
+    (dragover)="onDragOver($event)"
+    (drop)="onDrop($event)"
+  >
+    <!-- Photo card field -->
+    <div class="photo-card__field">
+      <!-- Drag handle (always reserves space, but only shows icon when needed) -->
+      <div class="photo-card__drag-handle">
+        @if (shouldShowDragHandle) {
+          <qima-icon [qimaIconName]="qimaIcon.iconName.DRAG_HANDLE"></qima-icon>
+        }
+      </div>
+
+      <!-- Main content container -->
+      <div
+        class="photo-card__content"
+        (click)="onPhotoCardContentClick($event)"
+      >
+        <!-- Left: Fixed image area -->
+        <div class="photo-card__image-area">
+          <app-image-preview
+            [imagePreviewList]="imageList"
+            imagePreviewThumbnailWidth="48px"
+            imagePreviewThumbnailHeight="48px"
+            imagePreviewThumbnailBorderRadius="4px"
+            [imagePreviewShowThumbnailBorder]="shouldShowThumbnailBorder"
+          ></app-image-preview>
+        </div>
+
+        <!-- Center: File info and description -->
+        <div class="photo-card__info-area">
+          <!-- File name (can wrap) -->
+          <div class="photo-card__filename">
+            {{ data.fileName || 'Unknown File' }}
+            <img
+              *ngIf="isShowLargeIcon"
+              class="suffix-icon"
+              [src]="largeIcon"
+            />
+          </div>
+
+          <!-- Description section -->
+          <div class="photo-card__description">
+            <span class="photo-card__description-value">{{ data.description }}</span>
+          </div>
+        </div>
+
+        <!-- Right: Fixed more actions button -->
+        <div
+          class="photo-card__actions"
+          *ngIf="shouldShowActions"
+        >
+          <app-dropdown-button
+            [dropdownButtonIconName]="qimaIcon.iconName.MORE_ACTIONS"
+            [dropdownButtonMenuItems]="actionMenuItems"
+            [dropdownButtonTrigger]="'click'"
+            [dropdownButtonSize]="buttonSize.SMALL"
+            [dropdownButtonStyle]="buttonStyle.TERTIARY"
+            [dropdownButtonHasChevron]="false"
+            (dropdownButtonMenuItemClick)="onPhotoActionMenuItemClick($event)"
+          ></app-dropdown-button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

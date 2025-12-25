@@ -1,0 +1,254 @@
+<div
+  class="generate-final-report-dialog"
+  [class.generate-final-report-dialog--full-page]="currentStep === 1"
+  [appLoading]="isLoading"
+>
+  <app-dialog-common [dialogCommonTitle]="dialogTitle">
+    <div class="content">
+      <form [formGroup]="generateReportForm">
+        <!-- Steps Indicator -->
+        <div class="steps-container">
+          <app-qima-stepper
+            linear
+            #stepper
+            [qimaStepperShowIcon]="false"
+            [qimaStepperIsDisabled]="true"
+          >
+            <app-qima-step
+              label="{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.CONFIRM_TESTING_PERIOD' | translate }}"
+              #step1
+              [completed]="isStep1Completed"
+            >
+              <div
+                class="testing-period-section"
+                formArrayName="testingPeriods"
+              >
+                @if (hasOverlapErrors) {
+                  <div class="error-message">
+                    <qima-icon
+                      class="error-icon"
+                      [qimaIconName]="qimaIcon.iconName.ERROR_FILLED"
+                      [qimaIconSize]="qimaIcon.sizeMedium"
+                    ></qima-icon>
+                    <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.TESTING_PERIODS_OVERLAP_WARNING' | translate }}</span>
+                  </div>
+                }
+                <!-- Label for first testing period only -->
+                <div class="testing-period-section__label">
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.TESTING_PERIOD' | translate }}
+                </div>
+
+                <div class="testing-period-section__items">
+                  <div
+                    *ngFor="let testingPeriod of testingPeriodsArray.controls; let i = index; trackBy: trackByIndex"
+                    [formGroupName]="i"
+                    appNgForTrackByUuid
+                    class="testing-period-section__item"
+                  >
+                    <!-- Date Range Row -->
+                    <div class="testing-period-section__item__date-range-field">
+                      <!-- Date Range Container with Border -->
+                      <div [class.error]="testingPeriod.invalid && (testingPeriod.dirty || testingPeriod.touched)">
+                        <!-- Date Inputs Container -->
+                        <div class="testing-period-section__item__date-inputs">
+                          <!-- From Date -->
+                          <div class="testing-period-section__item__date-field">
+                            <qima-input-date
+                              [qimaInputDateHasClearButton]="true"
+                              [qimaInputDateMaximum]="testingPeriod.get('endDate')?.value"
+                              [qimaInputDatePlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.TESTING_PERIOD_FROM_PLACEHOLDER' | translate"
+                              [qimaInputDateSize]="qimaInput.inputSize.MEDIUM"
+                              (qimaInputDateDateClick)="onDateValueChange(testingPeriod, 'startDate', $event)"
+                              formControlName="startDate"
+                            ></qima-input-date>
+                          </div>
+
+                          <!-- To Label -->
+                          <div class="testing-period-section__item__to-label">
+                            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.TESTING_PERIOD_TO' | translate }}
+                          </div>
+
+                          <!-- To Date -->
+                          <div class="testing-period-section__item__date-field">
+                            <qima-input-date
+                              [qimaInputDateHasClearButton]="true"
+                              [qimaInputDateMinimum]="testingPeriod.get('startDate')?.value"
+                              [qimaInputDatePlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.TESTING_PERIOD_TO_PLACEHOLDER' | translate"
+                              [qimaInputDateSize]="qimaInput.inputSize.MEDIUM"
+                              (qimaInputDateDateClick)="onDateValueChange(testingPeriod, 'endDate', $event)"
+                              formControlName="endDate"
+                            ></qima-input-date>
+                          </div>
+
+                          @if (i > 0) {
+                            <qima-button-icon
+                              (qimaButtonIconClick)="onRemoveTestingPeriod(i)"
+                              [qimaButtonIconName]="iconName.DELETE"
+                              [qimaButtonIconStyle]="qimaButton.buttonIconStyle.TERTIARY_DESTRUCTIVE"
+                              class="delete-button"
+                            ></qima-button-icon>
+                          }
+                        </div>
+
+                        @if (testingPeriod.invalid && (testingPeriod.dirty || testingPeriod.touched)) {
+                          <div class="testing-period-section__item__error">
+                            @if (testingPeriod.errors?.['testingPeriodIncomplete']) {
+                              {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.TESTING_PERIOD_INCOMPLETE_ERROR' | translate }}
+                            }
+                            <!-- @if (testingPeriod.errors?.['testingPeriodOverlap']) {
+                              {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.TESTING_PERIODS_OVERLAP_WARNING' | translate }}
+                            } -->
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="testing-period-section__item__action">
+                  <!-- Add Button (only show on first row) -->
+                  <qima-button
+                    (qimaButtonClick)="onAddTestingPeriod()"
+                    [qimaButtonIconName]="iconName.ADD"
+                    [qimaButtonLabel]="'COMMON.ADD' | translate"
+                    [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+                  ></qima-button>
+                </div>
+              </div>
+
+              <!-- report type -->
+              <div class="report-type-section">
+                <div class="report-type-section__label">{{ 'TABLE.REPORT_TYPE' | translate }}</div>
+                <div>
+                  <qima-input-select
+                    formControlName="reportType"
+                    [qimaInputSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.FORM_FIELDS.REPORT_TYPE.PLACEHOLDER' | translate"
+                    [qimaInputSelectHasTooltip]="false"
+                    [qimaInputSelectHasValidators]="true"
+                    [qimaInputSelectSize]="qimaInput.inputSize.MEDIUM"
+                  >
+                    <qima-menu>
+                      <qima-menu-item-text
+                        *ngFor="let option of reportTypeOptions || []"
+                        [qimaMenuItemTextLabel]="option.name"
+                        [qimaMenuItemTextValue]="option.id"
+                        appNgForTrackByUuid
+                      ></qima-menu-item-text>
+                    </qima-menu>
+                  </qima-input-select>
+                </div>
+              </div>
+              <!--     nabl section         -->
+              <div class="nabl-report">
+                <qima-input-checkbox
+                  (qimaInputCheckboxClick)="$event.stopPropagation()"
+                  formControlName="nablCheckboxState"
+                ></qima-input-checkbox>
+                <span
+                  class="nabl-report__label"
+                  (click)="onNablReportClick()"
+                  >{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.NABL_REPORT' | translate }}</span
+                >
+              </div>
+            </app-qima-step>
+
+            <app-qima-step
+              label="{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.PREVIEW_REPORT' | translate }}"
+              #step2
+              [completed]="false"
+            >
+              <div class="preview-section">
+                @if (isGenerating) {
+                  <div class="loading-preview">
+                    <img
+                      class="generating-gif"
+                      [src]="generatingGif"
+                    />
+                    <p>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.GENERATING' | translate }}</p>
+                  </div>
+                } @else if (pdfPreviewUrl) {
+                  <app-pdf-preview [pdfUrl]="pdfPreviewUrl"></app-pdf-preview>
+                } @else {
+                  <div class="no-preview">
+                    <qima-icon
+                      [qimaIconName]="qimaIcon.iconName.DOCUMENT"
+                      [qimaIconSize]="qimaIcon.sizeMedium"
+                    ></qima-icon>
+                    <p>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.GENERATE_FINAL_REPORT.NO_PREVIEW_AVAILABLE' | translate }}</p>
+                  </div>
+                }
+              </div>
+            </app-qima-step>
+          </app-qima-stepper>
+        </div>
+      </form>
+    </div>
+
+    <!-- Dialog Actions -->
+    <div class="foot">
+      <!-- Step 1 Actions -->
+      @if (currentStep === 0) {
+        <qima-button
+          [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+          [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+          (click)="cancel()"
+          [qimaButtonIsDisabled]="false"
+        ></qima-button>
+
+        <qima-button
+          [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+          [qimaButtonLabel]="'COMMON.NEXT' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+          (click)="step1.completed = true; nextStep(stepper)"
+          [qimaButtonIsDisabled]="isLoading || testingPeriodsArray.length === 0 || testingPeriodsArray.invalid || hasEmptyTestingPeriods || generateReportForm.invalid"
+        ></qima-button>
+      }
+
+      <!-- Step 2 Actions -->
+      @if (currentStep === 1) {
+        @if (isGenerating) {
+          <qima-button
+            [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+            [qimaButtonLabel]="'COMMON.HIDE_AND_PREVIEW_LATER' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+            (click)="cancel(enumGenerateFinalReportDialogActionType.HIDE_AND_PREVIEW_LATER)"
+          ></qima-button>
+        } @else {
+          <qima-button
+            [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+            [qimaButtonLabel]="'COMMON.DECIDE_LATER' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+            (click)="cancel(enumGenerateFinalReportDialogActionType.DECIDE_LATER)"
+            [qimaButtonIsDisabled]="isLoading"
+          ></qima-button>
+
+          <!-- <qima-button
+            [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+            [qimaButtonLabel]="'COMMON.CONFIRM_AND_SEND' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+            (click)="confirmAndSend()"
+            [qimaButtonIsDisabled]="isLoading"
+          ></qima-button> -->
+
+          <qima-button
+            [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY_DESTRUCTIVE"
+            [qimaButtonLabel]="'COMMON.DISCARD' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+            (click)="reject()"
+            [qimaButtonIsDisabled]="isLoading"
+          ></qima-button>
+
+          <qima-button
+            [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+            [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+            [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+            (click)="confirm()"
+            [qimaButtonIsDisabled]="isLoading"
+          ></qima-button>
+        }
+      }
+    </div>
+  </app-dialog-common>
+</div>

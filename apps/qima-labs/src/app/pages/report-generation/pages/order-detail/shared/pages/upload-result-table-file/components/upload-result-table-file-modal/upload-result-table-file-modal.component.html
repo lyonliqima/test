@@ -1,0 +1,710 @@
+<!-- eslint-disable @angular-eslint/template/no-call-expression -->
+<div class="upload-result-table-modal-container">
+  <app-dialog-header (dialogHeaderClose)="close()">
+    <span class="upload-result-table-modal-container__title">
+      {{ this.dialogData.title | translate }}
+    </span>
+  </app-dialog-header>
+  <div
+    [appLoading]="isLoading"
+    class="content"
+  >
+    <form
+      [formGroup]="formGroup"
+      class="form-container"
+    >
+      <ng-container *ngIf="isDataInit">
+        <div class="form-item-container">
+          <div class="form-item">
+            <span class="form-label">{{ 'QIMA-LABS.CONFIRM_PARAMETERS.NUMBER_OF_TEST' | translate }}</span>
+            <qima-input-number
+              (focusout)="onFocusoutNumberChange($event, 'invoiceNumberOfTest')"
+              (input)="onInputNumberChange($event, 'invoiceNumberOfTest')"
+              [qimaInputNumberHasStepperButtons]="true"
+              [qimaInputNumberHasValidators]="true"
+              [qimaInputNumberIsDisabled]="isCurrentReportLocked"
+              [qimaInputNumberMinimum]="0"
+              [qimaInputNumberSize]="qimaInput.inputSize.LARGE"
+              [qimaInputNumberStep]="1"
+              formControlName="invoiceNumberOfTest"
+            ></qima-input-number>
+          </div>
+
+          <div class="form-item">
+            <span class="form-label">{{ 'QIMA-LABS.CONFIRM_PARAMETERS.NUMBER_OF_FREE_OF_CHARGE' | translate }}</span>
+            <qima-input-number
+              (focusout)="onFocusoutNumberChange($event, 'invoiceNumberOfFoc')"
+              (input)="onInputNumberChange($event, 'invoiceNumberOfFoc')"
+              [qimaInputNumberHasStepperButtons]="true"
+              [qimaInputNumberHasValidators]="true"
+              [qimaInputNumberIsDisabled]="isCurrentReportLocked"
+              [qimaInputNumberMinimum]="0"
+              [qimaInputNumberSize]="qimaInput.inputSize.LARGE"
+              [qimaInputNumberStep]="1"
+              formControlName="invoiceNumberOfFoc"
+            ></qima-input-number>
+          </div>
+        </div>
+
+        <div class="form-item-container">
+          <div class="form-item">
+            <span class="form-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_REPORTING_NAME' | translate }}</span>
+            <qima-input-text
+              formControlName="testReportingName"
+              [qimaInputTextHasValidators]="true"
+              [qimaInputTextIsDisabled]="isCurrentReportLocked"
+              [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+              [qimaInputTextHasClearButton]="false"
+              [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_REPORTING_NAME_PLACEHOLDER' | translate"
+              [qimaInputTextHasTooltip]="false"
+              class="qima-input-text"
+            ></qima-input-text>
+            <div
+              *ngIf="getCurrentTestReportingNameControl()?.invalid && (getCurrentTestReportingNameControl()?.touched || getCurrentTestReportingNameControl()?.dirty)"
+              class="error-message"
+            >
+              {{ 'COMMON.REQUIRED' | translate }}
+            </div>
+          </div>
+        </div>
+        <app-tg-tabs
+          (tgTabsQimaTabClick)="onTabClick($event.tab, $event.index)"
+          [tgTabsData]="tabsData"
+        ></app-tg-tabs>
+
+        <ng-container *ngIf="currentReportAllocationFormGroup">
+          <div
+            class="form-item-container"
+            [ngClass]="{ 'with-underline': !getCurrentDisclaimerTransferControl()?.value }"
+          >
+            <div class="form-item">
+              <span class="form-label"
+                >{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.DISCLAIMER_AND_TRANSFER' | translate }}
+                <span class="smoke">({{ 'COMMON.OPTIONAL' | translate }})</span></span
+              >
+              <div class="switch-container">
+                <span class="switch-value">{{ getCurrentDisclaimerTransferControl()?.value ? ('COMMON.YES' | translate) : ('COMMON.NO' | translate) }}</span>
+                <qima-input-switch
+                  [formControl]="getCurrentDisclaimerTransferControl()!"
+                  [qimaInputSwitchIsDisabled]="isCurrentReportLocked"
+                ></qima-input-switch>
+              </div>
+            </div>
+          </div>
+
+          <!--    disclaimer      -->
+          <div
+            class="disclaimer-container with-underline"
+            *ngIf="getCurrentDisclaimerTransferControl()?.value"
+          >
+            <!-- emptyValueDescriptionChecked - First row -->
+            <div class="flex-container">
+              <div class="form-item-container">
+                <div class="form-item">
+                  <div class="flex-container">
+                    <qima-input-checkbox
+                      [formControl]="getCurrentEmptyValueDescriptionCheckedControl()!"
+                      [qimaInputCheckboxIsDisabled]="isCurrentReportLocked"
+                    ></qima-input-checkbox>
+                    <div
+                      class="desc_text"
+                      (click)="onDescTextClick(eCheckboxType.EMPTY_VALUE_DESCRIPTION)"
+                    >
+                      <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.EMPTY_VALUE_DESCRIPTION_TEXT' | translate }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-container">
+              <div class="form-item-container">
+                <div class="form-item">
+                  <div class="flex-container">
+                    <qima-input-checkbox
+                      [formControl]="getCurrentDataInformationCheckboxControl()!"
+                      [qimaInputCheckboxIsDisabled]="isCurrentReportLocked"
+                    ></qima-input-checkbox>
+                    <div
+                      class="desc_text"
+                      (click)="onDescTextClick(eCheckboxType.DATA_INFORMATION)"
+                    >
+                      <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_1_1' | translate }}</span>
+                      <span class="smoke">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_1_2' | translate }}</span>
+                      <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_1_3' | translate }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-item-container">
+                <div class="form-item">
+                  <qima-input-text
+                    *ngIf="getCurrentDataInformationCheckboxControl()?.value === eQimaCheckboxState.CHECKED"
+                    [formControl]="getCurrentDataInformationControl()!"
+                    [qimaInputTextHasValidators]="true"
+                    [qimaInputTextIsDisabled]="isCurrentReportLocked"
+                    [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+                    [qimaInputTextHasClearButton]="false"
+                    [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DATA-INFORMATION-HOLDER' | translate"
+                    [qimaInputTextHasTooltip]="false"
+                    class="qima-input-text"
+                  ></qima-input-text>
+                  <div
+                    *ngIf="getCurrentDataInformationControl()?.invalid && (getCurrentDataInformationControl()?.touched || getCurrentDataInformationControl()?.dirty)"
+                    class="error-message"
+                  >
+                    {{ 'COMMON.REQUIRED' | translate }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-container">
+              <div class="form-item-container">
+                <div class="form-item">
+                  <div class="flex-container">
+                    <qima-input-checkbox
+                      [formControl]="getCurrentDefectDescriptionCheckboxControl()!"
+                      [qimaInputCheckboxIsDisabled]="isCurrentReportLocked"
+                    ></qima-input-checkbox>
+                    <div
+                      class="desc_text"
+                      (click)="onDescTextClick(eCheckboxType.DEFECT_DESCRIPTION)"
+                    >
+                      <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_2_1' | translate }}</span>
+                      <span class="smoke">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_2_2' | translate }}</span>
+                      <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_2_3' | translate }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-item-container">
+                <div class="form-item">
+                  <qima-input-text
+                    *ngIf="getCurrentDefectDescriptionCheckboxControl()?.value === eQimaCheckboxState.CHECKED"
+                    [formControl]="getCurrentDefectDescriptionControl()!"
+                    [qimaInputTextIsDisabled]="isCurrentReportLocked"
+                    [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+                    [qimaInputTextHasClearButton]="false"
+                    [qimaInputTextHasValidators]="true"
+                    [qimaInputTextHasTooltip]="false"
+                    [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DEFECT-DESCRIPTION-HOLDER' | translate"
+                    class="qima-input-text"
+                  ></qima-input-text>
+                  <div
+                    *ngIf="getCurrentDefectDescriptionControl()?.invalid && (getCurrentDefectDescriptionControl()?.touched || getCurrentDefectDescriptionControl()?.dirty)"
+                    class="error-message"
+                  >
+                    {{ 'COMMON.REQUIRED' | translate }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-container">
+              <div class="form-item-container">
+                <div class="form-item">
+                  <div class="flex-container">
+                    <qima-input-checkbox
+                      [formControl]="getCurrentDisclaimerReportNumberCheckboxControl()!"
+                      [qimaInputCheckboxIsDisabled]="isCurrentReportLocked"
+                    ></qima-input-checkbox>
+                    <div
+                      class="desc_text"
+                      (click)="onDescTextClick(eCheckboxType.DISCLAIMER_REPORT_NUMBER)"
+                    >
+                      <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_3_1' | translate }}</span>
+                      <span class="smoke">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_3_2' | translate }}</span>
+                      <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_3_3' | translate }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-item-container">
+                <div class="form-item">
+                  <qima-input-text
+                    *ngIf="getCurrentDisclaimerReportNumberCheckboxControl()?.value === eQimaCheckboxState.CHECKED"
+                    [formControl]="getCurrentDisclaimerReportNumberControl()!"
+                    [qimaInputTextIsDisabled]="isCurrentReportLocked"
+                    [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+                    [qimaInputTextHasClearButton]="false"
+                    [qimaInputTextHasValidators]="true"
+                    [qimaInputTextHasTooltip]="false"
+                    [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.REPORT-NUMBER-DESCRIPTION-HOLDER' | translate"
+                    class="qima-input-text"
+                  ></qima-input-text>
+                  <div
+                    *ngIf="
+                      getCurrentDisclaimerReportNumberControl()?.invalid && (getCurrentDisclaimerReportNumberControl()?.touched || getCurrentDisclaimerReportNumberControl()?.dirty)
+                    "
+                    class="error-message"
+                  >
+                    {{ 'COMMON.REQUIRED' | translate }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- customDisclaimerChecked and customDisclaimerText-->
+            <div class="flex-container">
+              <div class="form-item-container">
+                <div class="form-item">
+                  <div class="flex-container">
+                    <qima-input-checkbox
+                      [formControl]="getCurrentCustomDisclaimerCheckedControl()!"
+                      [qimaInputCheckboxIsDisabled]="isCurrentReportLocked"
+                    ></qima-input-checkbox>
+
+                    <div
+                      (click)="(isCurrentReportLocked || getCurrentCustomDisclaimerCheckedControl()?.value !== eQimaCheckboxState.CHECKED) && onCustomDisclaimerTextClick($event)"
+                      [class.form-item--clickable]="isCurrentReportLocked || getCurrentCustomDisclaimerCheckedControl()?.value !== eQimaCheckboxState.CHECKED"
+                      class="form-item"
+                    >
+                      <qima-input-textarea
+                        [formControl]="getCurrentCustomDisclaimerTextControl()!"
+                        [qimaInputTextareaHasValidators]="true"
+                        [qimaInputTextareaIsDisabled]="isCurrentReportLocked || getCurrentCustomDisclaimerCheckedControl()?.value !== eQimaCheckboxState.CHECKED"
+                        [qimaInputTextareaPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.CUSTOM_DISCLAIMER_TEXT_PLACEHOLDER' | translate"
+                        class="qima-input-text"
+                      ></qima-input-textarea>
+                      <div
+                        *ngIf="
+                          getCurrentCustomDisclaimerTextControl()?.invalid && (getCurrentCustomDisclaimerTextControl()?.touched || getCurrentCustomDisclaimerTextControl()?.dirty)
+                        "
+                        class="error-message"
+                      >
+                        {{ 'COMMON.REQUIRED' | translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- customDisclaimerAttachmentChecked and file upload -->
+            <div class="flex-container">
+              <div class="form-item-container">
+                <div class="form-item">
+                  <div class="flex-container">
+                    <qima-input-checkbox
+                      [formControl]="getCurrentCustomDisclaimerAttachmentCheckedControl()!"
+                      [qimaInputCheckboxIsDisabled]="isCurrentReportLocked"
+                    ></qima-input-checkbox>
+
+                    <div
+                      [style.cursor]="isCurrentReportLocked || getCurrentCustomDisclaimerAttachmentCheckedControl()?.value !== eQimaCheckboxState.CHECKED"
+                      class="form-item"
+                    >
+                      <div
+                        *ngIf="isCurrentReportLocked || getCurrentCustomDisclaimerAttachmentCheckedControl()?.value !== eQimaCheckboxState.CHECKED"
+                        (click)="
+                          (isCurrentReportLocked || getCurrentCustomDisclaimerAttachmentCheckedControl()?.value !== eQimaCheckboxState.CHECKED) &&
+                            onCustomDisclaimerAttachmentClick($event)
+                        "
+                        class="form-item-overlay"
+                      ></div>
+                      <qima-input-file-select
+                        (qimaInputFileSelectFilesChange)="onSelectCustomDisclaimerFilesChange($event)"
+                        [qimaInputFileSelectAccept]="accept"
+                        [qimaInputFileSelectIsDisabled]="
+                          isCurrentReportLocked || getCurrentCustomDisclaimerAttachmentCheckedControl()?.value !== eQimaCheckboxState.CHECKED || hasCustomDisclaimerAttachments
+                        "
+                        [qimaInputFileSelectIsMultiple]="false"
+                        [qimaInputFileSelectLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.BROWSE_OR_DRAG_DROP' | translate"
+                        class="file-select"
+                      ></qima-input-file-select>
+                      <div
+                        *ngIf="hasCustomDisclaimerAttachments && getCurrentCustomDisclaimerAttachmentCheckedControl()?.value === eQimaCheckboxState.CHECKED"
+                        class="file-select-container"
+                      >
+                        <div class="attachments-list">
+                          @for (attachment of currentCustomDisclaimerAttachments; track $index) {
+                            <app-attachment-file-display
+                              (attachmentFileDisplayDownloadClick)="downloadCustomDisclaimerAttachment($index)"
+                              (attachmentFileDisplayDeleteClick)="removeCustomDisclaimerAttachment($index)"
+                              [attachmentFileDisplayFileName]="attachment.fileName"
+                              [attachmentFileDisplayFileId]="attachment.fileId"
+                              [attachmentFileDisplayIsDisabled]="isCurrentReportLocked"
+                              [attachmentFileDisplayShowDeleteButton]="true"
+                            ></app-attachment-file-display>
+                          }
+                        </div>
+                      </div>
+                      <!-- Validation error message for customDisclaimerAttachments -->
+                      <div
+                        *ngIf="
+                          isValidationEnabled &&
+                          getCurrentCustomDisclaimerAttachmentsControl()?.invalid &&
+                          (getCurrentCustomDisclaimerAttachmentsControl()?.touched || getCurrentCustomDisclaimerAttachmentsControl()?.dirty)
+                        "
+                        class="error-message"
+                      >
+                        {{ 'COMMON.REQUIRED' | translate }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!--    transfer result      -->
+          <div class="form-item-container with-underline transfer-result-label">
+            <div class="form-item">
+              <div>
+                <span class="form-label"
+                  >{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.TRANSFER_RESULT' | translate }}
+                  <span class="smoke">({{ 'COMMON.OPTIONAL' | translate }})</span></span
+                >
+                <div class="switch-container">
+                  <span class="switch-value">{{ getCurrentTransferResultControl()?.value ? ('COMMON.YES' | translate) : ('COMMON.NO' | translate) }}</span>
+                  <qima-input-switch
+                    [formControl]="getCurrentTransferResultControl()!"
+                    [qimaInputSwitchIsDisabled]="isCurrentReportLocked"
+                  ></qima-input-switch>
+                </div>
+              </div>
+              <div
+                class="flex-container transfer-result-desc"
+                *ngIf="getCurrentTransferResultControl()?.value"
+              >
+                <div class="desc_text no-cursor">
+                  <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_1' | translate }} </span>
+                  <span class="smoke">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_2' | translate }} </span>
+                  <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_3' | translate }} </span>
+                  <span class="smoke">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_4' | translate }} </span>
+                  <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_5' | translate }} </span>
+                  <span class="smoke">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TRANSFER_RESULT_TEST_6' | translate }}</span>
+                  <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.DISCLAIMER_TEXT_3_3' | translate }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="transfer-result"
+              *ngIf="getCurrentTransferResultControl()?.value"
+            >
+              <qima-input-text
+                [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+                [qimaInputTextHasClearButton]="false"
+                [qimaInputTextHasValidators]="true"
+                [qimaInputTextIsDisabled]="isCurrentReportLocked"
+                [qimaInputTextHasTooltip]="false"
+                [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.ENTER_TEST' | translate"
+                [formControl]="getCurrentTransferResultTestNameControl()!"
+                class="qima-input-text"
+              ></qima-input-text>
+              <div
+                *ngIf="
+                  getCurrentTransferResultTestNameControl()?.invalid && (getCurrentTransferResultTestNameControl()?.touched || getCurrentTransferResultTestNameControl()?.dirty)
+                "
+                class="error-message"
+              >
+                {{ 'COMMON.REQUIRED' | translate }}
+              </div>
+              <qima-input-text
+                [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+                [qimaInputTextHasClearButton]="false"
+                [qimaInputTextHasValidators]="true"
+                [qimaInputTextIsDisabled]="isCurrentReportLocked"
+                [qimaInputTextHasTooltip]="false"
+                [qimaInputTextPlaceholder]="'ASSIGNMENT-LIST.FILTER.REPORT-NUMBER-PLACEHOLDER' | translate"
+                [formControl]="getCurrentTransferResultTestReportNumberControl()!"
+                class="qima-input-text"
+              ></qima-input-text>
+              <div
+                *ngIf="
+                  getCurrentTransferResultTestReportNumberControl()?.invalid &&
+                  (getCurrentTransferResultTestReportNumberControl()?.touched || getCurrentTransferResultTestReportNumberControl()?.dirty)
+                "
+                class="error-message"
+              >
+                {{ 'COMMON.REQUIRED' | translate }}
+              </div>
+              <qima-input-date
+                [qimaInputDateHasClearButton]="false"
+                [qimaInputDateHasValidators]="true"
+                [qimaInputDateIsDisabled]="isCurrentReportLocked"
+                [qimaInputDateSize]="qimaInput.inputSize.LARGE"
+                [qimaInputDatePlaceholder]="'ASSIGNMENT-LIST.FILTER.SELECT-DATE' | translate"
+                [formControl]="getCurrentTransferResultDateControl()!"
+              ></qima-input-date>
+              <div
+                *ngIf="getCurrentTransferResultDateControl()?.invalid && (getCurrentTransferResultDateControl()?.touched || getCurrentTransferResultDateControl()?.dirty)"
+                class="error-message"
+              >
+                {{ 'COMMON.REQUIRED' | translate }}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-item-container">
+            <div class="form-item">
+              <span class="form-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.SUBCONTRACT' | translate }}</span>
+              <div class="switch-container">
+                <span class="switch-value">{{ getCurrentSubcontractControl()?.value ? ('COMMON.YES' | translate) : ('COMMON.NO' | translate) }}</span>
+                <qima-input-switch
+                  [formControl]="getCurrentSubcontractControl()!"
+                  [qimaInputSwitchIsDisabled]="isCurrentReportLocked"
+                ></qima-input-switch>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-item-container">
+            <div class="form-item">
+              <span class="form-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.UPLOAD_FROM_COMPUTER' | translate }}</span>
+              <div
+                *ngIf="getCurrentSubcontractControl()?.value"
+                class="upload-options-container"
+              >
+                <div class="upload-option">
+                  <qima-input-file-select
+                    (qimaInputFileSelectFilesChange)="onSelectFilesChange($event)"
+                    [qimaInputFileSelectAccept]="accept"
+                    [qimaInputFileSelectIsDisabled]="isCurrentReportLocked"
+                    [qimaInputFileSelectIsMultiple]="false"
+                    [qimaInputFileSelectLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.BROWSE_OR_DRAG_DROP' | translate"
+                    class="file-select"
+                  ></qima-input-file-select>
+                </div>
+                <div class="upload-option">
+                  <qima-input-search-select
+                    [formControl]="getCurrentExistingReportControl()!"
+                    [qimaInputSearchSelectHasValidators]="true"
+                    [qimaInputSearchSelectIsDisabled]="isCurrentReportLocked"
+                    [qimaInputSearchSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.SELECT_FROM_EXISTING_SUBCONTRACT_REPORT' | translate"
+                    [qimaInputSearchSelectSize]="qimaInput.inputSize.LARGE"
+                    class="existing-report-select"
+                  >
+                    <qima-menu>
+                      @for (item of subcontractReportList; track item.id) {
+                        <qima-menu-item-text
+                          [qimaMenuItemTextLabel]="item.name"
+                          [qimaMenuItemTextValue]="item.value"
+                        ></qima-menu-item-text>
+                      }
+                    </qima-menu>
+                  </qima-input-search-select>
+                </div>
+              </div>
+              <qima-input-file-select
+                [qimaInputFileSelectIsMultiple]="false"
+                (qimaInputFileSelectFilesChange)="onSelectFilesChange($event)"
+                *ngIf="!getCurrentSubcontractControl()?.value"
+                [qimaInputFileSelectAccept]="accept"
+                [qimaInputFileSelectIsDisabled]="isCurrentReportLocked"
+                [qimaInputFileSelectLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.BROWSE_OR_DRAG_DROP' | translate"
+                class="file-select"
+              ></qima-input-file-select>
+              <div
+                *ngIf="hasAttachments"
+                class="file-select-container"
+              >
+                <div class="attachments-list">
+                  @for (attachment of currentAttachments; track $index) {
+                    <app-attachment-file-display
+                      (attachmentFileDisplayDownloadClick)="downloadAttachment($index)"
+                      (attachmentFileDisplayDeleteClick)="removeAttachment($index)"
+                      [attachmentFileDisplayFileName]="attachment.fileName"
+                      [attachmentFileDisplayFileId]="attachment.fileId"
+                      [attachmentFileDisplayIsDisabled]="isCurrentReportLocked"
+                      [attachmentFileDisplayShowDeleteButton]="true"
+                    ></app-attachment-file-display>
+                  }
+                </div>
+              </div>
+              <!-- Validation error message for attachments -->
+              <div
+                *ngIf="
+                  isValidationEnabled &&
+                  getCurrentReportAllocationFormGroup()?.get('attachments')?.invalid &&
+                  (getCurrentReportAllocationFormGroup()?.get('attachments')?.touched || getCurrentReportAllocationFormGroup()?.get('attachments')?.dirty)
+                "
+                class="error-message"
+              >
+                {{ 'COMMON.REQUIRED' | translate }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Subcontract related fields - only show when subcontract is true -->
+          <ng-container *ngIf="getCurrentSubcontractControl()?.value">
+            <div class="flex-container">
+              <!--      appendix statement      -->
+              <div
+                *ngIf="isSpecificFormControlVisible"
+                class="form-item-container"
+              >
+                <div class="form-item">
+                  <app-specific-form-control
+                    (specificFormControlSelectionChange)="onAppendixStatementSelectionChange($event)"
+                    [specificFormControlDisabled]="isCurrentReportLocked"
+                    [specificFormControlFormGroup]="currentReportAllocationFormGroup"
+                    [specificFormControlIsShowOptional]="false"
+                    [specificFormControlItem]="appendixStatementObject"
+                  ></app-specific-form-control>
+                  <div
+                    *ngIf="
+                      isValidationEnabled &&
+                      getCurrentAppendixStatementControl()?.invalid &&
+                      (getCurrentAppendixStatementControl()?.touched || getCurrentAppendixStatementControl()?.dirty)
+                    "
+                    class="error-message"
+                  >
+                    {{ 'COMMON.REQUIRED' | translate }}
+                  </div>
+                </div>
+              </div>
+
+              <!--      subcontract lab      -->
+              <div class="form-item-container">
+                <div class="form-item">
+                  <span class="form-label">
+                    {{
+                      getCurrentAppendixStatementKey() === 'EXTERNAL_LAB_WITH_QIMA_DISCLAIMER' || getCurrentAppendixStatementKey() === 'EXTERNAL_LAB_WITHOUT_REPORT_NUMBER'
+                        ? ('QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.NAME_OF_SUBCONTRACT_LAB_INFORMATION' | translate)
+                        : ('QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.NAME_OF_SUBCONTRACT_LAB' | translate)
+                    }}
+                  </span>
+                  <qima-input-text
+                    [maxlength]="200"
+                    [formControl]="getNameOfSubContractLabControl()!"
+                    [qimaInputTextHasValidators]="true"
+                    [qimaInputTextIsDisabled]="isCurrentReportLocked"
+                    [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.ENTER_LAB_NAME' | translate"
+                    [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+                    class="lab-name-input"
+                  >
+                  </qima-input-text>
+                  <ng-container *ngIf="nameOfSubContractLabControl as control">
+                    <div
+                      *ngIf="isValidationEnabled && control.invalid && (control.touched || control.dirty)"
+                      class="error-message"
+                    >
+                      <span *ngIf="nameOfSubContractLabHasRequiredError">
+                        {{ 'COMMON.REQUIRED' | translate }}
+                      </span>
+                      <span *ngIf="nameOfSubContractLabHasMaxlengthError">
+                        {{ 'COMMON.MAXLENGTH' | translate }}
+                      </span>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-item-container">
+              <div class="form-item">
+                <span class="form-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.SUBCONTRACT_REPORT_NUMBER' | translate }}</span>
+                <qima-input-textarea
+                  [formControl]="getSubcontractReportNumberControl()!"
+                  [qimaInputTextareaHasValidators]="true"
+                  [qimaInputTextareaIsDisabled]="isCurrentReportLocked || getSubcontractReportNumberControl()?.disabled"
+                  [qimaInputTextareaMaxLength]="3000"
+                  [qimaInputTextareaPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.REPORT_NUMBER_PLACEHOLDER' | translate"
+                  [qimaInputTextareaRows]="3"
+                  class="report-number-textarea"
+                ></qima-input-textarea>
+                <div
+                  *ngIf="
+                    isValidationEnabled &&
+                    getSubcontractReportNumberControl()?.invalid &&
+                    (getSubcontractReportNumberControl()?.touched || getSubcontractReportNumberControl()?.dirty)
+                  "
+                  class="error-message"
+                >
+                  {{ 'COMMON.REQUIRED' | translate }}
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <div class="flex-container">
+            <!--      test-result      -->
+            <div
+              *ngIf="isSpecificFormControlVisible"
+              class="form-item-container"
+            >
+              <div class="form-item">
+                <app-specific-form-control
+                  (specificFormControlSelectionChange)="onTestResultSelectionChange($event)"
+                  [specificFormControlDisabled]="isCurrentReportLocked"
+                  [specificFormControlFormGroup]="currentReportAllocationFormGroup"
+                  [specificFormControlIsShowOptional]="false"
+                  [specificFormControlItem]="testResultObject"
+                ></app-specific-form-control>
+                <div
+                  *ngIf="
+                    isValidationEnabled &&
+                    getCurrentReportAllocationFormGroup()?.get('testResultId')?.invalid &&
+                    (getCurrentReportAllocationFormGroup()?.get('testResultId')?.touched || getCurrentReportAllocationFormGroup()?.get('testResultId')?.dirty)
+                  "
+                  class="error-message"
+                >
+                  {{ 'COMMON.REQUIRED' | translate }}
+                </div>
+              </div>
+            </div>
+
+            <!--      test-point      -->
+            <div class="form-item-container">
+              <div class="form-item">
+                <span class="form-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.TEST_POINT_LIST' | translate }}</span>
+                <app-dropdown-select
+                  (dropdownSelectChange)="onTestPointSelectionChange($event)"
+                  [dropdownSelectIsDisabled]="isLoading || !testPointList.length || isCurrentReportLocked"
+                  [dropdownSelectData]="testPointList"
+                  [dropdownSelectHasValidators]="true"
+                  [dropdownSelectIsExpanded]="true"
+                  [dropdownSelectPlaceholder]="'COMMON.SELECT_AN_OPTION' | translate"
+                  [dropdownSelectShowTooltip]="true"
+                  [dropdownSelectIsShowSpecialOverflowStyle]="true"
+                  [formControl]="getCurrentReportTestPointIdListControl()!"
+                  class="test-detail-input"
+                ></app-dropdown-select>
+                <div
+                  *ngIf="isLoading"
+                  class="loading-placeholder"
+                >
+                  {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.UPLOAD_RESULT_TABLE.MODAL.LOADING_TEST_POINTS' | translate }}
+                </div>
+                <div
+                  *ngIf="
+                    isValidationEnabled &&
+                    testPointList.length > 0 &&
+                    getCurrentReportTestPointListControl()?.invalid &&
+                    (getCurrentReportTestPointListControl()?.touched || getCurrentReportTestPointListControl()?.dirty)
+                  "
+                  class="error-message"
+                >
+                  {{ 'COMMON.REQUIRED' | translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </form>
+  </div>
+
+  <div class="foot">
+    <qima-button
+      (qimaButtonClick)="close()"
+      [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+    ></qima-button>
+    <qima-button
+      (qimaButtonClick)="submit()"
+      [qimaButtonIsDisabled]="!formGroup.dirty || (isValidationEnabled && formGroup.invalid)"
+      [qimaButtonIsLoading]="isConfirmButtonLoading"
+      [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+    ></qima-button>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div
+  *ngIf="method"
+  class="report-delivery-method-badge"
+>
+  <span class="report-delivery-method-badge__label">
+    {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.REPORT_DELIVERY_METHOD.LABEL' | translate }}
+  </span>
+  <span
+    [ngClass]="{
+      'report-delivery-method-badge__value--online': method === eReportDeliveryMethod.QIMA_LABS,
+      'report-delivery-method-badge__value--offline': method === eReportDeliveryMethod.OFFLINE || method === eReportDeliveryMethod.NO_REPORT_REQUIRED,
+    }"
+    class="report-delivery-method-badge__value"
+  >
+    {{ methodTranslationKey | translate }}
+  </span>
+</div>

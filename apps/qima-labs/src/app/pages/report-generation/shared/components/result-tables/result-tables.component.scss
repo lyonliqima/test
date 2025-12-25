@@ -1,0 +1,24 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.result-tables-container {
+  @include flex-layout(column);
+
+  gap: qima-pixels-to-em($qima-spacing-m);
+  padding-right: qima-pixels-to-em($qima-spacing-xs);
+
+  .result-tables-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow: auto;
+  }
+
+  .result-tables-wrapper.readonly {
+    max-height: qima-pixels-to-em(520);
+  }
+
+  .result-tables-wrapper.single-table {
+    overflow: visible;
+  }
+}

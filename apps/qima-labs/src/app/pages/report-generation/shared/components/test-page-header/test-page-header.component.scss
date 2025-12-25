@@ -1,0 +1,94 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.test-page-header {
+  @include flex-layout(column);
+
+  gap: qima-pixels-to-em($qima-spacing-s);
+
+  &__title-section {
+    @include flex-layout(row, between, center);
+
+    &-title {
+      @include qima-font(14px, 600);
+
+      color: var(--qima-color-text-primary);
+    }
+
+    &-status {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  &__title-left {
+    @include flex-layout(row, start, center);
+
+    gap: qima-pixels-to-em($qima-spacing-xs);
+  }
+
+  &__link-icon {
+    display: flex;
+    align-items: center;
+  }
+
+  &__buttons.center {
+    align-items: center;
+  }
+
+  &__buttons {
+    @include flex-layout(row);
+
+    gap: qima-pixels-to-em($qima-spacing-xs);
+
+    .qima-button--style-secondary-success {
+      border-radius: qima-pixels-to-em($border-radius-spacing-xs);
+      border: 1px solid $qima-color-kiwi-500 !important;
+    }
+
+    .qima-button--style-secondary-destructive {
+      border-radius: qima-pixels-to-em($border-radius-spacing-xs);
+      border: 1px solid $qima-color-cherry-500 !important;
+    }
+  }
+
+  &__reject-reason {
+    @include qima-font-in-em(14);
+
+    display: flex;
+    gap: qima-pixels-to-em($qima-spacing-xs, 14);
+    color: $qima-color-cherry-900;
+    // margin-top: qima-pixels-to-em($qima-spacing-xs, 14);
+    padding: qima-pixels-to-em($qima-spacing-s, 14) qima-pixels-to-em($qima-spacing-m, 14);
+    background-color: $qima-color-cherry-100;
+    border-radius: qima-pixels-to-em(8, 14);
+
+    &-text {
+      display: flex;
+      flex-direction: column;
+
+      &__label {
+        @include qima-font-in-em(14, 600);
+
+        color: $qima-color-cherry-900;
+      }
+
+      &__value {
+        @include qima-font-in-em(14, 400);
+
+        color: $qima-color-cherry-900;
+        white-space: pre-line;
+        word-break: break-word;
+        line-height: 1.5;
+      }
+    }
+
+    &__error-icon {
+      color: $qima-color-cherry-500;
+      background-color: $qima-color-cherry-100;
+      margin-top: qima-pixels-to-em(2, 14);
+      align-items: baseline;
+    }
+  }
+}

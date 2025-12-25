@@ -1,0 +1,259 @@
+<div class="side-menu">
+  <ng-container *ngIf="processedMenuItems && processedMenuItems.length > 0">
+    <ng-container *ngTemplateOutlet="menuTemplate; context: { items: processedMenuItems, path: [] }"></ng-container>
+  </ng-container>
+</div>
+
+<ng-template
+  #menuTemplate
+  let-items="items"
+  let-path="path"
+>
+  <ng-container
+    *ngFor="let item of items"
+    appNgForTrackByUuid
+  >
+    <div
+      (click)="selectItem(item, path)"
+      [attr.aria-disabled]="item.disabled ? 'true' : null"
+      [attr.tabindex]="item.disabled ? -1 : 0"
+      [class.child-item]="path.length === 1"
+      [class.disabled]="item.disabled"
+      [class.expanded]="item.isExpanded"
+      [class.grandchild-item]="path.length > 1"
+      [class.has-children]="item.children && item.children.length > 0"
+      [class.selected]="item.isSelected"
+      class="menu-item"
+    >
+      <div
+        [ngClass]="{ 'has-icons': item.icons && item.icons.length > 0 }"
+        class="item-content"
+      >
+        <div class="left">
+          <div
+            *ngIf="path.length > 0"
+            class="icon-wrapper"
+          >
+            @if (item.icons && item.icons.length > 0) {
+              @for (extraIcon of item.icons; track extraIcon.iconKey) {
+                @if (extraIcon.isCustom) {
+                  <img
+                    [alt]="extraIcon.iconName"
+                    [ngSrc]="extraIcon.iconName"
+                    [width]="extraIcon.iconWidth ? extraIcon.iconWidth : 20"
+                    [height]="extraIcon.iconHeight ? extraIcon.iconHeight : 20"
+                    [style.color]="extraIcon.iconColor"
+                    [qimaTooltipIsVisible]="!!(extraIcon.tooltipText && extraIcon.isShowTooltip !== false)"
+                    [qimaTooltipText]="extraIcon.tooltipText | translate"
+                    qimaTooltip
+                  />
+                } @else {
+                  <qima-icon
+                    [style.color]="extraIcon.iconColor"
+                    [qimaIconName]="extraIcon.iconName"
+                    [qimaTooltipIsVisible]="!!(extraIcon.tooltipText && extraIcon.isShowTooltip !== false)"
+                    [qimaTooltipText]="extraIcon.tooltipText | translate"
+                    qimaTooltip
+                  ></qima-icon>
+                }
+              }
+            }
+          </div>
+          <app-test-name
+            *ngIf="getTestData(item)?.testId"
+            [testName]="item.label"
+            [testId]="getTestData(item)?.testId || ''"
+            [workflowStatus]="getTestData(item)?.workflowStatus"
+            [hasUnderline]="false"
+            [isClickable]="false"
+            [tooltipText]="''"
+            [isSelected]="item.isCurrentSelected"
+            class="item-label"
+            [class.deactivated]="item.isDeactivated"
+            [class.underline]="item.isCurrentSelected"
+          ></app-test-name>
+          <span
+            *ngIf="!getTestData(item)?.testId"
+            [class.deactivated]="item.isDeactivated"
+            [class.underline]="item.isCurrentSelected"
+            class="item-label"
+            >{{ item.label | translate }}</span
+          >
+        </div>
+        <div class="right">
+          <div
+            *ngIf="item.extraIcons && item.extraIcons.length > 0"
+            class="extra-icons"
+          >
+            @for (extraIcon of item.extraIcons; track extraIcon.iconKey) {
+              <div
+                *ngIf="!extraIcon.isHidden"
+                class="extra-icon"
+                (click)="$event.stopPropagation()"
+              >
+                @if (extraIcon.isCustom) {
+                  <qima-badge
+                    *ngIf="filterLength && extraIcon.isShowCounts"
+                    (click)="extraIconClick(extraIcon, iconDropdown)"
+                    [qimaBadgeHasBorder]="false"
+                    [qimaBadgeLabel]="filterLength + ''"
+                    [qimaBadgeSize]="qimaBadge.badgeSize.SMALL"
+                    [qimaBadgeType]="qimaBadge.badgeType.RESULT"
+                    class="operation__badge"
+                  ></qima-badge>
+                  <div
+                    class="custom-icon-wrapper"
+                    cdkOverlayOrigin
+                    #iconDropdown="cdkOverlayOrigin"
+                    (click)="extraIconClick(extraIcon, iconDropdown)"
+                    [qimaTooltipIsVisible]="!!(extraIcon.tooltipText && extraIcon.isShowTooltip !== false)"
+                    [qimaTooltipText]="extraIcon.tooltipText | translate"
+                    qimaTooltip
+                  >
+                    <img
+                      class="custom-icon"
+                      [alt]="extraIcon.iconName"
+                      [ngSrc]="extraIcon.iconName"
+                      [width]="extraIcon.iconWidth ? extraIcon.iconWidth : 18"
+                      [height]="extraIcon.iconHeight ? extraIcon.iconHeight : 18"
+                      [style.color]="extraIcon.iconColor"
+                    />
+                  </div>
+                } @else {
+                  <qima-button-icon
+                    *appUserPermission="extraIcon.iconKey === 'addCircle' ? ['REPORTGENERATION:FIRSTPAGE:EDIT'] : []"
+                    cdkOverlayOrigin
+                    #iconDropdown="cdkOverlayOrigin"
+                    (click)="extraIconClick(extraIcon, iconDropdown)"
+                    [style.color]="extraIcon.iconColor"
+                    [qimaButtonIconName]="extraIcon.iconName"
+                    [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY"
+                    [qimaTooltipIsVisible]="extraIcon.isShowTooltip !== false && extraIcon.tooltipText"
+                    [qimaTooltipText]="extraIcon.tooltipText | translate"
+                    qimaTooltip
+                  ></qima-button-icon>
+                }
+              </div>
+            }
+          </div>
+          <div
+            *ngIf="item.extraIcons && item.extraIcons.length > 0 && item.children && item.children.length > 0"
+            class="icon-divide"
+          ></div>
+          <div
+            (click)="$event.stopPropagation(); toggleExpand(item)"
+            *ngIf="item.children && item.children.length"
+            class="expand-icon"
+          >
+            <qima-button-icon
+              [class.expanded]="item.isExpanded"
+              [qimaButtonIconName]="item.isExpanded ? qimaIcon.iconName.COLLAPSE : qimaIcon.iconName.EXPAND"
+              [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY"
+            ></qima-button-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      [@expandCollapse]="item.isExpanded ? 'expanded' : 'collapsed'"
+      [class.third-level]="path.length >= 1"
+      class="submenu"
+    >
+      <ng-container *ngIf="item.children && item.children.length">
+        <ng-container *ngTemplateOutlet="menuTemplate; context: { items: item.children, path: item.path }"></ng-container>
+      </ng-container>
+    </div>
+  </ng-container>
+</ng-template>
+
+<ng-template
+  (backdropClick)="closeDropdown()"
+  (detach)="closeDropdown()"
+  [cdkConnectedOverlayBackdropClass]="'cdk-overlay-transparent-backdrop'"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  [cdkConnectedOverlayMinWidth]="200"
+  [cdkConnectedOverlayOffsetY]="2"
+  [cdkConnectedOverlayOpen]="isDropdownOpen"
+  [cdkConnectedOverlayOrigin]="dropdownOrigin"
+  cdkConnectedOverlay
+>
+  <div
+    class="icon-dropdown"
+    qimaShadow
+  >
+    <div class="icon-dropdown__item">
+      <span class="form-label">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.DEPARTMENT' | translate }}
+      </span>
+      <app-dropdown-select
+        (ngModelChange)="onMultiselectDone($event, iconEnum.DEPARTMENT)"
+        [(ngModel)]="selectedDropdown.department"
+        [dropdownSelectData]="departmentDropdown"
+        [dropdownSelectHasBorder]="true"
+        [dropdownSelectMaxDisplayTags]="1"
+        [dropdownSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.SELECT_DEPARTMENT' | translate"
+        [dropdownSelectShowSearch]="false"
+        [dropdownSelectShowTooltip]="true"
+        [dropdownSelectSize]="qimaInput.inputSize.LARGE"
+        [dropdownSelectTagMaxWidth]="100"
+        class="icon-dropdown__item__select"
+      ></app-dropdown-select>
+    </div>
+    <div class="icon-dropdown__item">
+      <div class="icon-dropdown__item__label">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.STATUS' | translate }}
+      </div>
+      <app-dropdown-select
+        (ngModelChange)="onMultiselectDone($event, iconEnum.TEST_STATUS)"
+        [(ngModel)]="selectedDropdown.status"
+        [dropdownSelectData]="statusDropdown"
+        [dropdownSelectHasBorder]="true"
+        [dropdownSelectMaxDisplayTags]="1"
+        [dropdownSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.SELECT_STATUS' | translate"
+        [dropdownSelectShowSearch]="false"
+        [dropdownSelectShowTooltip]="true"
+        [dropdownSelectSize]="qimaInput.inputSize.LARGE"
+        [dropdownSelectTagMaxWidth]="100"
+        class="icon-dropdown__item__select"
+      ></app-dropdown-select>
+    </div>
+
+    <div class="icon-dropdown__item">
+      <div class="icon-dropdown__item__label">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.NAME' | translate }}
+      </div>
+      <app-dropdown-select
+        (ngModelChange)="onMultiselectDone($event, iconEnum.TEST_NAME)"
+        [(ngModel)]="selectedDropdown.testName"
+        [dropdownSelectData]="testNameDropdown || []"
+        [dropdownSelectHasBorder]="true"
+        [dropdownSelectMaxDisplayTags]="1"
+        [dropdownSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.SELECT_NAME' | translate"
+        [dropdownSelectShowTooltip]="true"
+        [dropdownSelectSize]="qimaInput.inputSize.LARGE"
+        [dropdownSelectTagMaxWidth]="100"
+        class="icon-dropdown__item__select"
+      ></app-dropdown-select>
+    </div>
+    <div class="icon-dropdown__footer">
+      <div class="icon-dropdown__footer__left">
+        <qima-button
+          (qimaButtonClick)="onClearClick()"
+          [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.CLEAR_FILTERS' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+          [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+        ></qima-button>
+      </div>
+      <div class="icon-dropdown__footer__right">
+        <qima-button
+          (qimaButtonClick)="onApplyClick()"
+          [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.FILTER.APPLY' | translate"
+          [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+          [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+          class="icon-dropdown__footer__right__qima_button"
+        ></qima-button>
+      </div>
+    </div>
+  </div>
+</ng-template>

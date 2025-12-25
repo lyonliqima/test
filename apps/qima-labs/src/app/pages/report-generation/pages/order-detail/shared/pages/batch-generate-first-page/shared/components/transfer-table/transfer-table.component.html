@@ -1,0 +1,272 @@
+<!-- Table Template -->
+<ng-template
+  #tableTemplate
+  let-side="side"
+  let-searchChange="searchChange"
+  let-columns="columns"
+  let-filteredData="filteredData"
+  let-sourceDataLength="sourceDataLength"
+  let-selectAllState="selectAllState"
+  let-selectAllClick="selectAllClick"
+  let-sortColumn="sortColumn"
+  let-sortDirection="sortDirection"
+  let-sortClick="sortClick"
+  let-selectedMap="selectedMap"
+  let-checkboxStateMap="checkboxStateMap"
+  let-rowClick="rowClick"
+  let-itemCheckboxClick="itemCheckboxClick"
+  let-showHeader="showHeader"
+  let-headerTitle="headerTitle"
+  let-headerCount="headerCount"
+>
+  @if (showHeader) {
+    <div class="transfer-table__header">
+      <h3 class="transfer-table__title">{{ headerTitle }}</h3>
+      <div class="transfer-table__counter">
+        <span class="transfer-table__counter-number">{{ headerCount }}</span>
+        <span class="transfer-table__counter-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.SELECTED_LABEL' | translate }}</span>
+      </div>
+    </div>
+  }
+  <div
+    class="transfer-table__content"
+    [ngClass]="{ 'transfer-table__content--right': side === 'right' }"
+  >
+    <div class="transfer-table__search">
+      @if (side === 'left') {
+        <qima-input-text
+          [(ngModel)]="leftState.searchText"
+          (ngModelChange)="searchChange()"
+          [qimaInputTextIconLeftName]="qimaIcon.iconName.SEARCH"
+          [qimaInputTextBorder]="qimaInputText.inputBorder.NONE"
+          [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.SEARCH_TEST_NAME_PLACEHOLDER' | translate"
+        ></qima-input-text>
+      } @else {
+        <qima-input-text
+          [(ngModel)]="rightState.searchText"
+          (ngModelChange)="searchChange()"
+          [qimaInputTextIconLeftName]="qimaIcon.iconName.SEARCH"
+          [qimaInputTextBorder]="qimaInputText.inputBorder.NONE"
+          [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.SEARCH_TEST_NAME_PLACEHOLDER' | translate"
+          class="right-text"
+        ></qima-input-text>
+      }
+    </div>
+    <div class="transfer-table__table-wrapper">
+      <table class="transfer-table__table">
+        <thead>
+          <tr>
+            <th class="transfer-table__checkbox-cell">
+              <qima-input-checkbox
+                [ngModel]="selectAllState"
+                (qimaInputCheckboxClick)="selectAllClick()"
+              ></qima-input-checkbox>
+            </th>
+            @for (column of columns; track column.key) {
+              <th
+                class="transfer-table__header-cell"
+                [style.width]="column.width"
+                [style.min-width]="column.minWidth"
+                (click)="column.sortable !== false ? sortClick(column.key) : null"
+                [class.transfer-table__header-cell--sortable]="column.sortable !== false"
+              >
+                <div class="transfer-table__header-content">
+                  <span>{{ column.label | translate }}</span>
+                  @if (column.sortable !== false) {
+                    <div
+                      class="transfer-table__sort-icon"
+                      [class.transfer-table__sort-icon--active]="sortColumn === column.key"
+                      [class.transfer-table__sort-icon--asc]="sortColumn === column.key && sortDirection === 'asc'"
+                      [class.transfer-table__sort-icon--desc]="sortColumn === column.key && sortDirection === 'desc'"
+                    >
+                      <span class="transfer-table__sort-icon-arrow transfer-table__sort-icon-arrow--up"></span>
+                      <span class="transfer-table__sort-icon-arrow transfer-table__sort-icon-arrow--down"></span>
+                    </div>
+                  }
+                </div>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredData; track item.id) {
+            @if (side === 'left') {
+              <tr
+                class="transfer-table__row"
+                (click)="rowClick(item, $event)"
+                [class.transfer-table__row--selected]="selectedMap[item.id]"
+                @slideInLeft
+                @slideOutRight
+              >
+                <td
+                  class="transfer-table__checkbox-cell"
+                  (click)="$event.stopPropagation(); $event.shiftKey && $event.preventDefault(); itemCheckboxClick(item.id, $event.shiftKey)"
+                >
+                  <qima-input-checkbox [ngModel]="checkboxStateMap[item.id]"></qima-input-checkbox>
+                </td>
+                @for (column of columns; track column.key) {
+                  <td class="transfer-table__cell">
+                    @if (column.key === 'department') {
+                      <app-colorful-label [colorfulLabelData]="item.department"></app-colorful-label>
+                    } @else {
+                      {{ item[column.key] }}
+                    }
+                  </td>
+                }
+              </tr>
+            } @else {
+              <tr
+                class="transfer-table__row"
+                (click)="rowClick(item, $event)"
+                [class.transfer-table__row--selected]="selectedMap[item.id]"
+                @slideInRight
+                @slideOutLeft
+              >
+                <td
+                  class="transfer-table__checkbox-cell"
+                  (click)="$event.stopPropagation(); $event.shiftKey && $event.preventDefault(); itemCheckboxClick(item.id, $event.shiftKey)"
+                >
+                  <qima-input-checkbox [ngModel]="checkboxStateMap[item.id]"></qima-input-checkbox>
+                </td>
+                @for (column of columns; track column.key) {
+                  <td class="transfer-table__cell">
+                    @if (column.key === 'department') {
+                      <app-colorful-label [colorfulLabelData]="item.department"></app-colorful-label>
+                    } @else {
+                      {{ item[column.key] }}
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          }
+          @if (filteredData.length === 0) {
+            <tr>
+              <td
+                [attr.colspan]="columns.length + 1"
+                class="transfer-table__empty-cell"
+              >
+                <app-empty-content
+                  [emptyContentMessage]="
+                    (side === 'right'
+                      ? sourceDataLength > 0
+                        ? 'QIMA-LABS.NO_RESULT'
+                        : 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.PLEASE_SELECT_FROM_LEFT'
+                      : 'QIMA-LABS.NO_DATA_AVAILABLE'
+                    ) | translate
+                  "
+                ></app-empty-content>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</ng-template>
+
+<div class="transfer-table">
+  <!-- Left Table -->
+  <div class="transfer-table__panel transfer-table__panel--left">
+    <ng-container
+      *ngTemplateOutlet="
+        tableTemplate;
+        context: {
+          side: 'left',
+          searchChange: boundOnLeftSearch,
+          columns: leftColumns,
+          filteredData: leftState.filteredData,
+          sourceDataLength: leftState.sourceDataLength,
+          selectAllState: leftState.selectAllState,
+          selectAllClick: boundOnLeftSelectAllClick,
+          sortColumn: leftState.sortColumn,
+          sortDirection: leftState.sortDirection,
+          sortClick: boundOnLeftSort,
+          selectedMap: leftState.selectedMap,
+          checkboxStateMap: leftState.checkboxStateMap,
+          rowClick: boundOnLeftRowClick,
+          itemCheckboxClick: boundOnLeftItemCheckboxClick,
+          showHeader: false,
+        }
+      "
+    ></ng-container>
+  </div>
+
+  <!-- Middle Actions -->
+  <div class="transfer-table__actions">
+    <button
+      class="transfer-table__action-btn"
+      [class.transfer-table__action-btn--has-selection]="leftState.selectedIds.size > 0"
+      [disabled]="leftState.selectedIds.size === 0"
+      (click)="moveToRight()"
+      type="button"
+    >
+      <div class="transfer-table__action-btn-content">
+        @if (leftState.selectedIds.size > 0) {
+          <div
+            class="transfer-table__action-btn-count"
+            [style.background-image]="'url(' + backgroundImage + ')'"
+          >
+            <span class="transfer-table__action-btn-count-value">{{ leftState.selectedIds.size }}</span>
+          </div>
+        }
+        <qima-icon
+          class="transfer-table__action-btn-icon"
+          [qimaIconName]="iconName.CHEVRON_RIGHT"
+          [qimaIconSize]="24"
+        ></qima-icon>
+      </div>
+    </button>
+    <button
+      class="transfer-table__action-btn"
+      [class.transfer-table__action-btn--has-selection]="rightState.selectedIds.size > 0"
+      [disabled]="rightState.selectedIds.size === 0"
+      (click)="moveToLeft()"
+      type="button"
+    >
+      <div class="transfer-table__action-btn-content">
+        @if (rightState.selectedIds.size > 0) {
+          <div
+            class="transfer-table__action-btn-count"
+            [style.background-image]="'url(' + backgroundImage + ')'"
+          >
+            <span class="transfer-table__action-btn-count-value">{{ rightState.selectedIds.size }}</span>
+          </div>
+        }
+        <qima-icon
+          class="transfer-table__action-btn-icon"
+          [qimaIconName]="iconName.CHEVRON_LEFT"
+          [qimaIconSize]="24"
+        ></qima-icon>
+      </div>
+    </button>
+  </div>
+
+  <!-- Right Table -->
+  <div class="transfer-table__panel transfer-table__panel--right">
+    <ng-container
+      *ngTemplateOutlet="
+        tableTemplate;
+        context: {
+          side: 'right',
+          searchChange: boundOnRightSearch,
+          columns: rightColumns,
+          filteredData: rightState.filteredData,
+          sourceDataLength: rightState.sourceDataLength,
+          selectAllState: rightState.selectAllState,
+          selectAllClick: boundOnRightSelectAllClick,
+          sortColumn: rightState.sortColumn,
+          sortDirection: rightState.sortDirection,
+          sortClick: boundOnRightSort,
+          selectedMap: rightState.selectedMap,
+          checkboxStateMap: rightState.checkboxStateMap,
+          rowClick: boundOnRightRowClick,
+          itemCheckboxClick: boundOnRightItemCheckboxClick,
+          showHeader: true,
+          headerTitle: targetTitle,
+          headerCount: selectedCount,
+        }
+      "
+    ></ng-container>
+  </div>
+</div>

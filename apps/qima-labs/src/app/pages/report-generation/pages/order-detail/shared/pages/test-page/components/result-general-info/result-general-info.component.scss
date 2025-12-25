@@ -1,0 +1,213 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+$dialog-padding: qima-pixels-to-em(36);
+
+.result-general-info {
+  @include flex-layout(column);
+
+  gap: qima-pixels-to-em($qima-spacing-m);
+  padding: qima-pixels-to-em($qima-spacing-m) qima-pixels-to-em($qima-spacing-l) 0 qima-pixels-to-em($qima-spacing-m);
+  width: calc(100vw - 2 * #{$dialog-padding});
+  height: calc(100vh - 2 * #{$dialog-padding} - #{qima-pixels-to-em(72)});
+  box-sizing: border-box;
+
+  &__title {
+    @include qima-font-in-em(22, 400);
+
+    color: $qima-color-neutral-carbon;
+  }
+
+  &__container {
+    @include flex-layout(column);
+
+    gap: qima-pixels-to-em($qima-spacing-m);
+    overflow-y: auto;
+    height: 100%;
+    flex: 1;
+    padding-right: qima-pixels-to-em($qima-spacing-xs);
+
+    .disclaimer {
+      .app-form-group__input {
+        margin-left: qima-pixels-to-em($qima-spacing-xs);
+      }
+    }
+  }
+
+  .border-bottom-1 {
+    border-bottom: 1px solid $qima-color-neutral-pearl;
+    padding-bottom: qima-pixels-to-em($qima-spacing-s);
+  }
+
+  &__footer {
+    @include flex-layout(row, end, end);
+    @include qima-height(qima-pixels-to-em(48));
+
+    gap: qima-pixels-to-em($qima-spacing-xs);
+    bottom: 0;
+  }
+
+  &__form {
+    @include flex-layout(column);
+
+    &-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: qima-pixels-to-em($qima-spacing-m);
+      width: 100%;
+      box-sizing: border-box;
+
+      .result-general-info__form-field--full-width {
+        grid-column: 1 / -1;
+      }
+
+      .disclaimer-container {
+        @include flex-layout(row, start, center);
+
+        gap: qima-pixels-to-em($qima-spacing-xs);
+
+        .app-form-group {
+          @include flex-layout(row);
+        }
+
+        .qima-input-checkbox {
+          @include qima-font(qima-pixels-to-em(15, 14));
+
+          justify-content: center;
+        }
+      }
+
+      .no-label {
+        align-content: center;
+
+        .app-form-group__label {
+          display: none;
+        }
+
+        .app-form-group {
+          justify-content: start;
+          margin-bottom: unset !important;
+        }
+
+        .app-form-group__input {
+          margin-left: 0;
+        }
+      }
+
+      .disclaimer_text {
+        .smoke {
+          color: $qima-color-neutral-smoke;
+        }
+      }
+
+      .hidden {
+        display: none;
+      }
+    }
+
+    .grid-2-1-1 {
+      grid-template-columns: 2fr 1fr 1fr !important;
+    }
+
+    .grid-1-1 {
+      grid-template-columns: 2fr 1fr 1fr !important;
+
+      > app-form-item:last-child {
+        grid-column: 2 / 4;
+      }
+    }
+
+    .grid-1-1:has(.no-label) {
+      margin-bottom: qima-pixels-to-em($qima-spacing-m);
+    }
+
+    &-field {
+      min-height: qima-pixels-to-em(72);
+      gap: qima-pixels-to-em($qima-spacing-base);
+
+      &__file-upload {
+        @include flex-layout(column);
+
+        padding: qima-pixels-to-em($qima-spacing-xs) 0;
+        gap: qima-pixels-to-em($qima-spacing-base);
+      }
+
+      &__label {
+        @include qima-font(14px, 400);
+
+        color: $qima-color-neutral-seal;
+      }
+    }
+
+    &-field.left-align-label {
+      .app-form-group {
+        justify-content: flex-start;
+      }
+
+      .app-form-label--baseline {
+        padding-top: 0 !important;
+      }
+    }
+
+    &--full-width {
+      min-height: qima-pixels-to-em(72);
+      width: 100%;
+      gap: qima-pixels-to-em($qima-spacing-base);
+    }
+  }
+
+  &__disclaimer-label {
+    @include qima-font(14px);
+
+    color: $qima-color-neutral-seal;
+    padding: qima-pixels-to-em($qima-spacing-xs, 14) 0;
+  }
+
+  &__disclaimer-optional {
+    color: $qima-color-neutral-smoke;
+  }
+
+  &__disclaimer-header.closed {
+    .app-form-group {
+      justify-content: start;
+      margin-bottom: 0 !important;
+    }
+  }
+
+  &__section {
+    @include flex-layout(column);
+
+    box-sizing: border-box;
+
+    .parameter-section {
+      @include flex-layout(row, between);
+
+      justify-content: space-between;
+      gap: qima-pixels-to-em($qima-spacing-m);
+    }
+  }
+
+  .app-form-group--vertical {
+    margin-bottom: 0 !important;
+  }
+
+  .file-container {
+    @include flex-layout(column);
+
+    gap: qima-pixels-to-em($qima-spacing-xs);
+  }
+
+  .file-select {
+    margin-bottom: qima-pixels-to-em($qima-spacing-xs);
+  }
+
+  .failure-remark {
+    padding-bottom: qima-pixels-to-em($qima-spacing-min);
+    width: 100%;
+  }
+
+  .dialog__body {
+    border-bottom: 1px solid $qima-color-neutral-pearl;
+  }
+}

@@ -1,0 +1,401 @@
+<div
+  *appUserPermission="['REPORTGENERATION:FIRSTPAGE:EDIT']"
+  class="operate-first-page"
+>
+  <form
+    (ngSubmit)="onSubmit()"
+    [formGroup]="operateFirstPageForm"
+    class="operate-first-page__form"
+  >
+    <div class="padding-container">
+      <!-- Two-column grid layout -->
+      <div
+        [@formGridAnimation]
+        class="operate-first-page__form-grid"
+      >
+        <div
+          *ngFor="let field of twoColumnFields"
+          [@formFieldAnimation]
+          appNgForTrackByUuid
+          class="operate-first-page__form-field"
+          [ngClass]="{ 'operate-first-page__form-field--full': field.isFullWidth }"
+        >
+          <label class="operate-first-page__form-field__label">
+            {{ field.label | translate }}
+
+            <span
+              *ngIf="!field.required"
+              class="operate-first-page__form-field__optional"
+            >
+              ({{ 'COMMON.OPTIONAL' | translate }})
+            </span>
+          </label>
+
+          <!-- Text Input Field -->
+          <qima-input-text
+            *ngIf="field.type === formFieldType.TEXT"
+            [formControlName]="field.key"
+            [qimaInputTextAutocomplete]="autoComplete.USERNAME"
+            [qimaInputTextHasTooltip]="false"
+            [qimaInputTextPlaceholder]="field.placeholder || '' | translate"
+            [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+          ></qima-input-text>
+
+          <!-- Multiple Email Field -->
+          <qima-input-multiple-email
+            *ngIf="field.type === formFieldType.EMAIL_MULTIPLE"
+            [formControlName]="field.key"
+            [qimaInputMultipleEmailPlaceholder]="field.placeholder || '' | translate"
+          ></qima-input-multiple-email>
+
+          <!-- Date Input Field -->
+          <qima-input-date
+            *ngIf="field.type === formFieldType.DATE"
+            [formControlName]="field.key"
+            [qimaInputDateHasClearButton]="!field.required"
+            [qimaInputDatePlaceholder]="field.placeholder || '' | translate"
+            [qimaInputDateSize]="qimaInput.inputSize.LARGE"
+          ></qima-input-date>
+
+          <!-- Dropdown Field -->
+          <qima-input-search-select
+            *ngIf="field.type === formFieldType.DROPDOWN"
+            [formControlName]="field.key"
+            [qimaInputSearchSelectHasTooltip]="false"
+            [qimaInputSearchSelectHasValidators]="true"
+            [qimaInputSearchSelectPlaceholder]="field.placeholder || '' | translate"
+            [qimaInputSearchSelectSize]="qimaInput.inputSize.LARGE"
+          >
+            <qima-menu>
+              <qima-menu-item-text
+                *ngFor="let option of field.options || []"
+                [qimaMenuItemTextLabel]="option.name"
+                [qimaMenuItemTextValue]="option.id"
+                appNgForTrackByUuid
+              ></qima-menu-item-text>
+            </qima-menu>
+          </qima-input-search-select>
+
+          <qima-input-select
+            *ngIf="field.type === formFieldType.DROPDOWN_NO_SEARCH"
+            [formControlName]="field.key"
+            [qimaInputSelectHasTooltip]="false"
+            [qimaInputSelectHasValidators]="true"
+            [qimaInputSelectPlaceholder]="field.placeholder || '' | translate"
+            [qimaInputSelectSize]="qimaInput.inputSize.LARGE"
+          >
+            <qima-menu>
+              <qima-menu-item-text
+                *ngFor="let option of field.options || []"
+                [qimaMenuItemTextLabel]="option.name"
+                [qimaMenuItemTextValue]="option.id"
+                appNgForTrackByUuid
+              ></qima-menu-item-text>
+            </qima-menu>
+          </qima-input-select>
+
+          <!-- Error Message -->
+          <div
+            *ngIf="operateFirstPageForm.get(field.key)?.invalid && (operateFirstPageForm.get(field.key)?.dirty || operateFirstPageForm.get(field.key)?.touched)"
+            class="operate-first-page__form-field__error"
+          >
+            <span *ngIf="operateFirstPageForm.get(field.key)?.errors?.['required']">
+              {{ 'COMMON.REQUIRED' | translate }}
+            </span>
+            <span *ngIf="operateFirstPageForm.get(field.key)?.errors?.['stringLengthExceeded']">
+              <span *ngIf="field.key === 'reportFileName'">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.FORM_FIELDS.REPORT_FILE_NAME.LENGTH_EXCEEDED' | translate }}
+              </span>
+              <span *ngIf="field.key === 'reportDescription'">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.FORM_FIELDS.DESCRIPTION.LENGTH_EXCEEDED' | translate }}
+              </span>
+              ({{ operateFirstPageForm.get(field.key)?.errors?.['stringLengthExceeded']?.actualLength }}/{{
+                operateFirstPageForm.get(field.key)?.errors?.['stringLengthExceeded']?.maxLength
+              }})
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Testing Periods Section -->
+      <div
+        [@sectionAnimation]
+        [@testingPeriodsListAnimation]="testingPeriodsArray.length"
+        class="operate-first-page__testing-periods"
+        formArrayName="testingPeriods"
+      >
+        <div
+          *ngFor="let testingPeriod of testingPeriodsArray.controls; let i = index; trackBy: trackByIndex"
+          [@testingPeriodAnimation]
+          [formGroupName]="i"
+          appNgForTrackByUuid
+          class="operate-first-page__testing-period"
+        >
+          <!-- Label for first testing period only -->
+          <div class="operate-first-page__testing-period__label">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.TESTING_PERIOD' | translate }}
+            <span class="operate-first-page__form-field__optional"> ({{ 'COMMON.OPTIONAL' | translate }})</span>
+          </div>
+
+          <!-- Date Range Row -->
+          <div class="operate-first-page__testing-period__row">
+            <!-- Date Range Container with Border -->
+            <div
+              [class.error]="testingPeriod.invalid && (testingPeriod.dirty || testingPeriod.touched)"
+              class="operate-first-page__testing-period__date-range-field"
+            >
+              <!-- Date Inputs Container -->
+              <div class="operate-first-page__testing-period__date-inputs">
+                <!-- From Date -->
+                <div class="operate-first-page__testing-period__date-field">
+                  <qima-input-date
+                    [qimaInputDateHasClearButton]="true"
+                    [qimaInputDateMaximum]="testingPeriod.get('endDate')?.value"
+                    [qimaInputDatePlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.TESTING_PERIOD_FROM_PLACEHOLDER' | translate"
+                    [qimaInputDateSize]="qimaInput.inputSize.LARGE"
+                    formControlName="startDate"
+                  ></qima-input-date>
+                </div>
+
+                <!-- To Label -->
+                <div class="operate-first-page__testing-period__to-label">to</div>
+
+                <!-- To Date -->
+                <div class="operate-first-page__testing-period__date-field">
+                  <qima-input-date
+                    [qimaInputDateHasClearButton]="true"
+                    [qimaInputDateMinimum]="testingPeriod.get('startDate')?.value"
+                    [qimaInputDatePlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.TESTING_PERIOD_TO_PLACEHOLDER' | translate"
+                    [qimaInputDateSize]="qimaInput.inputSize.LARGE"
+                    formControlName="endDate"
+                  ></qima-input-date>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="operate-first-page__testing-period__actions">
+              <!-- Add Button (only show on first row) -->
+              <qima-button
+                (qimaButtonClick)="onAddTestingPeriod()"
+                *ngIf="i === 0"
+                [qimaButtonIconName]="iconName.ADD"
+                [qimaButtonLabel]="'COMMON.ADD' | translate"
+                [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+                [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+              ></qima-button>
+
+              <!-- Delete Button (only show on second row and after) -->
+              <qima-button-icon
+                (qimaButtonIconClick)="onRemoveTestingPeriod(i)"
+                *ngIf="i > 0"
+                [qimaButtonIconName]="iconName.DELETE"
+                [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY_DESTRUCTIVE"
+                class="delete-button"
+              ></qima-button-icon>
+            </div>
+          </div>
+
+          <!-- Error Message for Testing Period -->
+          <div
+            *ngIf="testingPeriod.invalid && (testingPeriod.dirty || testingPeriod.touched)"
+            class="operate-first-page__form-field__error"
+          >
+            <ng-container *ngIf="testingPeriod.errors?.['testingPeriodIncomplete']; else overlapError">
+              {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.TESTING_PERIOD_INCOMPLETE_ERROR' | translate }}
+            </ng-container>
+            <ng-template #overlapError>
+              <ng-container *ngIf="testingPeriod.errors?.['testingPeriodOverlap']">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.TESTING_PERIODS_OVERLAP_WARNING' | translate }}
+              </ng-container>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo Upload Section -->
+      <div
+        [@photoUploadAnimation]
+        class="operate-first-page__photo-upload"
+      >
+        <div class="operate-first-page__photo-upload__content">
+          <!-- Photo Label Section -->
+          <div class="operate-first-page__photo-upload__label">
+            <div class="operate-first-page__photo-upload__icon">
+              <qima-icon [qimaIconName]="iconName.IMAGE"></qima-icon>
+            </div>
+            <span class="operate-first-page__photo-upload__text"> {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.PHOTO' | translate }}</span>
+          </div>
+
+          <!-- Upload Button Section -->
+          <div class="operate-first-page__photo-upload__actions">
+            <qima-button
+              (qimaButtonClick)="onUploadPhoto()"
+              [qimaButtonIconName]="iconName.ADD"
+              [qimaButtonLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.UPLOAD_NEW_PHOTO' | translate"
+              [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+              [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+            >
+            </qima-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo Area with Individual Section Management -->
+      <div class="photo-area">
+        <div class="photo-section">
+          <div class="photo-section-header">
+            <qima-icon
+              [qimaIconName]="qimaIcon.iconName.LABEL"
+              class="photo-section-header__icon"
+            ></qima-icon>
+            <div class="photo-section-header__tag">
+              <div class="tag-content">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.MAIN_PHOTO' | translate }}
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-cards-container">
+            <app-image-select
+              (qimaImageSelectClearButtonClick)="onMainPhotoClear()"
+              (selectionChangeV2)="onMainPhotoSelectionChange($event)"
+              *ngIf="isImageDataInitialized"
+              [qimaImageSelectData]="mainPhotoImageSelectData"
+              [qimaImageSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.SELECT_PHOTO' | translate"
+              [qimaImageSelectShowSelectedThumbnail]="true"
+              [qimaImageSelectValue]="selectedMainPhotoId"
+              qimaImageSelectIdKey="aimsAttachmentId"
+            ></app-image-select>
+          </div>
+
+          <div
+            *ngIf="mainPhotoHasError"
+            class="operate-first-page__form-field__error"
+          >
+            {{ mainPhotoErrorMessage }}
+          </div>
+
+          <div
+            *ngIf="hasMainPhotoPreview"
+            class="photo-preview-container"
+          >
+            <app-image-preview
+              [imagePreviewList]="mainPhotoPreviewList"
+              [imagePreviewShowThumbnailBorder]="true"
+              [imagePreviewThumbnailBorderRadius]="(9 | qimaPixelsToEm) + 'em'"
+              [imagePreviewThumbnailWidth]="(200 | qimaPixelsToEm) + 'em'"
+              imagePreviewThumbnailHeight="unset"
+            ></app-image-preview>
+          </div>
+        </div>
+        <div class="photo-section">
+          <div class="photo-section-header">
+            <qima-icon
+              [qimaIconName]="qimaIcon.iconName.LABEL"
+              class="photo-section-header__icon"
+            ></qima-icon>
+            <div class="photo-section-header__tag">
+              <div class="tag-content">
+                {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.SAMPLE_PHOTO' | translate }}
+              </div>
+            </div>
+          </div>
+
+          <div class="photo-cards-container">
+            <app-image-select
+              (qimaImageSelectClearButtonClick)="onSamplePhotoClear()"
+              (selectionChangeV2)="onSamplePhotoSelectionChange($event)"
+              *ngIf="isImageDataInitialized"
+              [qimaImageSelectData]="samplePhotoImageSelectData"
+              [qimaImageSelectMultiSelectSuffix]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.SELECTED' | translate"
+              [qimaImageSelectMultiple]="true"
+              [qimaImageSelectPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.SELECT_PHOTO' | translate"
+              [qimaImageSelectValue]="selectedSamplePhotoIds"
+              qimaImageSelectIdKey="aimsAttachmentId"
+            ></app-image-select>
+          </div>
+
+          <div
+            *ngIf="hasSamplePhotos"
+            class="photo-cards-container photo-preview-container"
+          >
+            <app-photo-drag-sort
+              (photoDragSortActionClick)="onSamplePhotoActionClick($event)"
+              (photoDragSortPhotosChanged)="onSamplePhotosChanged($event)"
+              [photoDragSortActionMenuItems]="getPhotoActionMenuItems"
+              [photoDragSortEnableDrag]="true"
+              [photoDragSortPhotos]="samplePhotosList"
+              [photoDragSortSectionName]="'Sample photo'"
+              [photoDragSortShowActions]="true"
+              [photoDragSortShowThumbnailBorder]="false"
+            ></app-photo-drag-sort>
+          </div>
+        </div>
+        @for (section of uploadPanelsArray.controls; track section; let sectionIndex = $index) {
+          <div class="photo-section">
+            <div class="photo-section-header">
+              <qima-icon
+                [qimaIconName]="qimaIcon.iconName.LABEL"
+                class="photo-section-header__icon"
+              ></qima-icon>
+              <div class="photo-section-header__tag">
+                <div class="tag-content">{{ section.value.sectionName === 'Other' ? section.value.customName : section.value.sectionName }}</div>
+              </div>
+              <div class="delete">
+                <qima-button-icon
+                  (qimaButtonIconClick)="onRemoveUploadSection(sectionIndex)"
+                  [qimaButtonIconName]="qimaIcon.iconName.DELETE"
+                  [qimaButtonIconStyle]="qimaButtonIcon.buttonIconStyle.TERTIARY_DESTRUCTIVE"
+                ></qima-button-icon>
+              </div>
+            </div>
+
+            <!-- Photo Drag Sort Component for this section -->
+            <div class="photo-cards-container">
+              <app-photo-drag-sort
+                [photoDragSortPhotos]="section.value.images"
+                [photoDragSortSectionName]="section.value.sectionName === 'Other' ? section.value.customName : section.value.sectionName"
+                [photoDragSortEnableDrag]="true"
+                [photoDragSortShowActions]="true"
+                [photoDragSortShowThumbnailBorder]="false"
+                [photoDragSortActionMenuItems]="getPhotoActionMenuItems"
+                (photoDragSortPhotosChanged)="onSectionPhotosChanged(sectionIndex, $event)"
+                (photoDragSortActionClick)="onPhotoActionClick($event, sectionIndex)"
+              ></app-photo-drag-sort>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </form>
+  <!-- Form Actions -->
+  <div
+    [@formActionsAnimation]
+    class="operate-first-page__form-actions operate-first-page__form-actions--submit"
+  >
+    <div class="operate-first-page__form-actions__button-group">
+      <qima-button
+        (qimaButtonClick)="onCancel()"
+        [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+      ></qima-button>
+
+      <!--      <qima-button-->
+      <!--        (qimaButtonClick)="onSave()"-->
+      <!--        [qimaButtonLabel]="'COMMON.SAVE' | translate"-->
+      <!--        [qimaButtonSize]="qimaButton.buttonSize.LARGE"-->
+      <!--        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"-->
+      <!--      ></qima-button>-->
+
+      <qima-button
+        (qimaButtonClick)="onSubmit()"
+        [qimaButtonIsDisabled]="isFormInvalid"
+        [qimaButtonLabel]="'COMMON.SUBMIT' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+      ></qima-button>
+    </div>
+  </div>
+</div>

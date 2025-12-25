@@ -1,0 +1,13 @@
+<div class="department-status-container">
+  <div
+    *ngFor="let item of statusItems; trackBy: trackByIndex"
+    class="department-status-item"
+  >
+    <span
+      *ngIf="item.prefix"
+      class="status-prefix"
+      >{{ item.prefix }}
+    </span>
+    <span class="status-text">&thinsp;{{ item.status | translate }}</span>
+  </div>
+</div>

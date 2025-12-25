@@ -1,0 +1,62 @@
+@if (historyEmailCardData) {
+  <div
+    class="history-email-card"
+    (click)="onCardClick()"
+  >
+    <div class="email-header">
+      <div class="email-subject">{{ historyEmailCardData.reportEmail.subject }}</div>
+      <div class="email-sender">{{ historyEmailCardData.who }} <span class="on-text">on</span> {{ historyEmailCardData.createTime }}</div>
+    </div>
+
+    <div class="email-divider"></div>
+
+    <div class="email-recipients">
+      <span class="email-to">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.TO' | translate }}: {{ firstThreeToEmails }}
+        @if (remainingToCount > 0) {
+          <span
+            class="email-count"
+            qimaTooltip
+            [qimaTooltipText]="remainingToTooltip"
+          >
+            +{{ remainingToCount }}
+          </span>
+        }
+      </span>
+      @if (historyEmailCardData.reportEmail.cc) {
+        <span class="email-cc">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.FIRST_PAGE.CC' | translate }}: {{ firstThreeCcEmails }}
+          @if (remainingCcCount > 0) {
+            <span
+              class="email-count"
+              qimaTooltip
+              [qimaTooltipText]="remainingCcTooltip"
+            >
+              +{{ remainingCcCount }}
+            </span>
+          }
+        </span>
+      }
+    </div>
+
+    @if (historyEmailCardData.reportEmail.attachments && historyEmailCardData.reportEmail.attachments.length > 0) {
+      <div class="email-attachments">
+        @for (attachment of historyEmailCardData.reportEmail.attachments; track attachment.id) {
+          <div class="attachment-item">
+            <div
+              class="attachment-content"
+              (click)="onAttachmentClick(attachment, $event)"
+            >
+              <qima-icon
+                [qimaIconName]="qimaIcon.iconName.ATTACHMENT"
+                [qimaIconSize]="14 | qimaPixelsToEm"
+                [qimaIconUnit]="iconEmUnit"
+              ></qima-icon>
+              <span class="attachment-name">{{ attachment.fileName }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

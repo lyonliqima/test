@@ -1,0 +1,106 @@
+<div class="send-report-container">
+  <div class="main-content">
+    <div class="left-panel">
+      <form
+        [formGroup]="sendReportForm"
+        class="form-section"
+      >
+        <div
+          *ngFor="let control of formData"
+          class="form-field"
+        >
+          <label class="field-label">
+            {{ control.label | translate }}
+          </label>
+
+          <qima-input-multiple-email
+            *ngIf="control.type === 'email'"
+            [qimaInputMultipleEmailHasValidators]="control.required"
+            [formControlName]="control.key"
+            [qimaInputMultipleEmailPlaceholder]="control.placeholder! | translate"
+            [qimaInputMultipleEmailAcceptEmail]="emailValidationFn"
+            (qimaInputMultipleEmailValueRefused)="onEmailValueRefused($event, control.key)"
+            class="email-input"
+          ></qima-input-multiple-email>
+
+          <qima-input-textarea
+            *ngIf="control.type === 'text-area'"
+            [qimaInputTextareaHasValidators]="control.required"
+            [formControlName]="control.key"
+            [qimaInputTextareaPlaceholder]="control.placeholder! | translate"
+            class="subject-input"
+            [qimaInputTextareaRows]="3"
+          ></qima-input-textarea>
+
+          <div
+            *ngIf="errorStates[control.key]?.required"
+            class="error-message"
+          >
+            {{ 'COMMON.REQUIRED' | translate }}
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="field-label">
+            {{ 'TABLE.REPORT_FILE' | translate }}
+          </label>
+          <qima-input-file-select
+            (qimaInputFileSelectFilesChange)="onSelectFileChange($event)"
+            [qimaInputFileSelectAccept]="fileAccept"
+            [qimaInputFileSelectIsDisabled]="isDisabledState"
+            [qimaInputFileSelectIsMultiple]="true"
+            [qimaInputFileSelectLabel]="'QIMA-LABS.TEST_SET_UP.TEST_DETAIL.TEST_LAB_INFO.UPLOAD_LABEL' | translate"
+            class="file-select"
+          ></qima-input-file-select>
+
+          <div class="file-container">
+            <qima-file
+              (qimaFileClick)="onFileClick(attachment)"
+              (qimaFileDownload)="onDownloadClick(attachment)"
+              (qimaFileRemove)="onRemoveClick(attachment, fileIndex)"
+              *ngFor="let attachment of uploadedFiles; let fileIndex = index"
+              [qimaFileIsReadOnly]="false"
+              [qimaFileName]="attachment.fileName"
+              [qimaFileSize]="+attachment.fileSize || 0"
+              [qimaFileUploadedSize]="+attachment.fileSize || 0"
+              [qimaFileUrl]="attachment.s3Url"
+            ></qima-file>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="center">
+      <qima-icon
+        [qimaIconName]="qimaIcon.iconName.ARROW_RIGHT"
+        class="qima-icon-container"
+      ></qima-icon>
+    </div>
+
+    <div class="right-panel">
+      <div class="preview-section">
+        <div class="file-head">
+          <label class="field-label">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.RESULT_TABLE_DIALOG.PREVIEW' | translate }}</label>
+          <qima-button
+            (qimaButtonClick)="resetContent()"
+            [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+            [qimaButtonLabel]="'ASIDE-FILTER-CONTAINER.RESET-TEXT' | translate"
+          >
+          </qima-button>
+        </div>
+        <div class="preview-content">
+          <div
+            #editableDiv
+            class="html-content-wrapper editable-content"
+            [class.edit-mode]="isEditMode"
+            [contentEditable]="isEditMode"
+            [innerHTML]="isEditMode ? '' : editableContentDisplay"
+            (input)="onContentChange($event)"
+            (paste)="onPaste($event)"
+            (blur)="onContentChange($event)"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

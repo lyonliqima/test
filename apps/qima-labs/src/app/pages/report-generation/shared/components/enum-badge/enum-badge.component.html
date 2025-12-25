@@ -1,0 +1,42 @@
+<div
+  class="enum-badge"
+  [ngClass]="{
+    full: enumBadgeStyle === 'full',
+  }"
+>
+  <qima-badge
+    *ngIf="enumBadgeStyle === 'normal'"
+    [qimaBadgeLabel]="label"
+    [qimaBadgeStyle]="style"
+    [qimaBadgeHasBorder]="true"
+    [qimaBadgeSize]="enumBadgeSize"
+  ></qima-badge>
+
+  <div
+    *ngIf="enumBadgeStyle === 'full'"
+    class="full-container"
+    [ngClass]="{
+      success: style === qimaBadge.badgeStyle.KIWI_LIGHT,
+      error: style === qimaBadge.badgeStyle.CHERRY_LIGHT,
+      cloud: style === qimaBadge.badgeStyle.CLOUD,
+    }"
+  >
+    @if (style === qimaBadge.badgeStyle.KIWI_LIGHT) {
+      <img
+        [src]="successFull"
+        alt="Success"
+        class="full-icon"
+      />
+      <span class="full-label">{{ label }}</span>
+    } @else if (style === qimaBadge.badgeStyle.CHERRY_LIGHT) {
+      <img
+        [src]="errorFull"
+        alt="Error"
+        class="full-icon"
+      />
+      <span class="full-label">{{ label }}</span>
+    } @else if (style === qimaBadge.badgeStyle.CLOUD) {
+      <span class="full-label">{{ label }}</span>
+    }
+  </div>
+</div>

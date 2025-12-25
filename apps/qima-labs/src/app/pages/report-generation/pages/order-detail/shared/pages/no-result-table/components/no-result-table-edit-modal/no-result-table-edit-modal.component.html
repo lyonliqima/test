@@ -1,0 +1,47 @@
+<form
+  *ngIf="formGroup"
+  [formGroup]="formGroup"
+  class="no-result-table-edit-modal"
+>
+  <div class="no-result-table-edit-modal__row">
+    <div class="no-result-table-edit-modal__field">
+      <label class="no-result-table-edit-modal__label">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.NO_RESULT_TABLE.EDIT_MODAL.NUMBER_OF_TESTS' | translate }}
+      </label>
+      <qima-input-number
+        formControlName="invoiceNumberOfTest"
+        [qimaInputNumberHasStepperButtons]="true"
+        [qimaInputNumberHasValidators]="true"
+        [qimaInputNumberMinimum]="0"
+        [qimaInputNumberSize]="qimaInput.inputSize.LARGE"
+      ></qima-input-number>
+    </div>
+
+    <div class="no-result-table-edit-modal__field">
+      <label class="no-result-table-edit-modal__label">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.NO_RESULT_TABLE.EDIT_MODAL.NUMBER_OF_FREE_OF_CHARGE' | translate }}
+      </label>
+      <qima-input-number
+        formControlName="invoiceNumberOfFoc"
+        [qimaInputNumberHasStepperButtons]="true"
+        [qimaInputNumberHasValidators]="true"
+        [qimaInputNumberMinimum]="0"
+        [qimaInputNumberSize]="qimaInput.inputSize.LARGE"
+      ></qima-input-number>
+    </div>
+  </div>
+
+  <div class="no-result-table-edit-modal__row">
+    <div class="no-result-table-edit-modal__field no-result-table-edit-modal__field--full">
+      <label class="no-result-table-edit-modal__label">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.NO_RESULT_TABLE.EDIT_MODAL.TEST_REPORTING_NAME' | translate }}
+      </label>
+      <qima-input-text
+        formControlName="testReportingName"
+        [qimaInputTextHasValidators]="true"
+        [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+        [qimaInputTextPlaceholder]="'COMMON.NORMAL_PLACEHOLDER' | translate"
+      ></qima-input-text>
+    </div>
+  </div>
+</form>

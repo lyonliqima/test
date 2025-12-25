@@ -1,0 +1,54 @@
+<div
+  class="test-result-setup"
+  [appLoading]="isLoading"
+>
+  <div class="test-result-setup__main">
+    <div class="test-result-setup__header">
+      <app-test-page-header
+        [testPageHeaderOrderId]="orderId"
+        [testPageHeaderOrderTestId]="orderTestId"
+      ></app-test-page-header>
+    </div>
+    <div class="test-result-setup-content">
+      @if (hasEditPermission) {
+        <app-empty-content [emptyContentMessage]="emptyContentMessage"></app-empty-content>
+        <a
+          *ngIf="url && isStatusNotReady"
+          class="info-button"
+          [href]="url"
+          (click)="onUrlClick($event)"
+        >
+          <qima-icon
+            class="info-button__icon"
+            [qimaIconName]="qimaIcon.iconName.ERROR_FILLED"
+          ></qima-icon>
+          <span>{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT_SETUP.PLEASE_SUBMIT_THE_REPORT_PREPARATION' | translate }}</span>
+          <span class="link">{{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT_SETUP.LINK' | translate }}</span>
+        </a>
+        @if (actionButtons.length) {
+          <app-test-page-header
+            [testPageHeaderIsShowHeader]="false"
+            [testPageHeaderParent]="this"
+            [testPageHeaderActions]="actionButtons"
+            [testPageHeaderOrderId]="orderId"
+            [testPageHeaderOrderTestId]="orderTestId"
+          ></app-test-page-header>
+        }
+      } @else {
+        <div class="test-result-setup-content__no-permission">
+          <img
+            [src]="noPermissionImage"
+            alt="Permission Required"
+            class="test-result-setup-content__no-permission__image"
+          />
+          <span class="test-result-setup-content__no-permission__title">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT_SETUP.PERMISSION_REQUIRED' | translate }}
+          </span>
+          <span class="test-result-setup-content__no-permission__description">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST.TEST_RESULT_SETUP.PERMISSION_REQUIRED_DESC' | translate }}
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

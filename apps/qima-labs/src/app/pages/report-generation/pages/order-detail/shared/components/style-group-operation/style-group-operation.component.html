@@ -1,0 +1,76 @@
+<div class="style-group-operation">
+  <div class="style-groups-container">
+    <div
+      *ngFor="let group of styleGroups; let i = index; trackBy: trackByGroupIndex"
+      class="style-group"
+      [class.default-group]="i === 0"
+    >
+      <div class="group-header-container">
+        <div class="group-header">
+          <!--TODO i18n ? backend reset  the name -->
+          <h3 class="group-title">{{ 'Style group ' + (i + 1) }}</h3>
+        </div>
+      </div>
+
+      <div class="styles-section">
+        <!-- eslint-disable @angular-eslint/template/no-call-expression -->
+        <div
+          class="styles-container"
+          cdkDropList
+          [id]="'group-' + i"
+          [cdkDropListData]="group.styleIds"
+          [cdkDropListConnectedTo]="getConnectedDropLists()"
+          (cdkDropListDropped)="onStyleDrop($event)"
+        >
+          <div
+            *ngFor="let styleId of group.styleIds; trackBy: trackByStyleIndex"
+            class="style-item"
+            [cdkDragDisabled]="!styleGroups.length"
+            cdkDrag
+          >
+            <div
+              class="style-content"
+              cdkDragHandle
+            >
+              <qima-icon
+                [qimaIconName]="qimaIcon.iconName.DRAG_HANDLE"
+                [qimaIconSize]="qimaIcon.sizeMedium"
+                class="drag-handle-icon"
+              ></qima-icon>
+              <span class="style-name">{{ styleInfoMap!.get(styleId) }}</span>
+            </div>
+          </div>
+          <div
+            *ngIf="group.styleIds.length === 0"
+            class="empty-state"
+          >
+            <p>{{ 'QIMA-LABS.STYLE_OPERATION.DROP_AND_DROP' | translate }}</p>
+          </div>
+        </div>
+
+        <div
+          *ngIf="i !== 0"
+          class="styles-delete-icon"
+        >
+          <qima-icon
+            [qimaIconName]="qimaIcon.iconName.DELETE"
+            [qimaIconSize]="20"
+            (click)="deleteStyleGroup(i)"
+            class="delete-styles-icon"
+          ></qima-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="add-group-container">
+    <qima-button
+      (qimaButtonClick)="addStyleGroup()"
+      [qimaButtonIconName]="qimaIcon.iconName.ADD"
+      [qimaButtonIsDisabled]="styleGroups.length >= maxStyleGroupNum || styleGroups.length >= styleTotalNum"
+      [qimaButtonLabel]="'COMMON.ADD' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.SMALL"
+      [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+    ></qima-button>
+  </div>
+</div>

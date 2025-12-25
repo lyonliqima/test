@@ -1,0 +1,102 @@
+// @use 'qima-pixels-to-em' as ;
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.pdf-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .pdf-preview__viewer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    flex: 1;
+    min-height: 0;
+  }
+
+  // stylelint-disable-next-line selector-type-no-unknown
+  ngx-extended-pdf-viewer {
+    height: 100% !important;
+    min-height: 0;
+  }
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown
+  ::ng-deep #sidebarContainer {
+    top: 0;
+    border-right: 1px solid $qima-color-neutral-cloud;
+
+    #sidebarContent {
+      top: 0;
+      background-color: $qima-color-neutral-cloud;
+      border-top: none;
+      overflow: unset;
+
+      #thumbnailView {
+        background-color: $qima-color-neutral-cloud;
+        padding: qima-pixels-to-em(8, 14) 0 0 !important;
+        border-radius: qima-pixels-to-em(8, 14);
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 0;
+        overflow-y: auto;
+        flex: 1 1 auto;
+        height: 100%;
+
+        a:focus {
+          border: none;
+          outline: none;
+        }
+
+        .image-container {
+          background-color: unset !important;
+        }
+
+        .custom-thumbnail {
+          --thumbnail-width: unset !important;
+          --thumbnail-height: unset !important;
+
+          border: none !important;
+          margin: qima-pixels-to-em(0) qima-pixels-to-em(10) !important;
+
+          .thumbnailImage {
+            border-radius: qima-pixels-to-em(8);
+            width: 100%;
+          }
+
+          &.selected .thumbnailImage {
+            border: 2px solid $qima-color-pool-500;
+          }
+        }
+      }
+    }
+  }
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown
+  ::ng-deep #mainContainer {
+    margin-top: 0 !important;
+    top: 0 !important;
+
+    #viewerContainer {
+      top: 0 !important;
+
+      #viewer {
+        background-color: $qima-color-neutral-cloud;
+        padding-top: qima-pixels-to-em(8);
+
+        .page {
+          border: none !important;
+          margin-bottom: qima-pixels-to-em(12);
+          border-radius: qima-pixels-to-em(8);
+
+          .canvasWrapper > canvas {
+            border-radius: qima-pixels-to-em(8);
+          }
+        }
+      }
+    }
+  }
+}

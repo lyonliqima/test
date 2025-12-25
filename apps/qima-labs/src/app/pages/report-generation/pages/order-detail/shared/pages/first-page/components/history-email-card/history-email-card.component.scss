@@ -1,0 +1,122 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+.history-email-card {
+  border: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+  border-radius: qima-pixels-to-em(8);
+  padding: qima-pixels-to-em(16);
+  cursor: pointer;
+  transition: all 200ms ease;
+  background-color: $qima-color-neutral-white;
+
+  &:hover {
+    background-color: $qima-color-pool-050;
+    border-color: $qima-color-pool-200;
+    box-shadow: qima-pixels-to-em(4) qima-pixels-to-em(4) 0 0 rgba(65, 105, 225, 20%);
+  }
+
+  .email-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: qima-pixels-to-em(8);
+
+    .email-subject {
+      font-size: qima-pixels-to-em(14);
+      font-weight: 600;
+      color: $qima-color-neutral-carbon;
+      line-height: 1.4;
+      word-break: break-word;
+      flex: 1;
+      margin-right: qima-pixels-to-em(16);
+    }
+
+    .email-sender {
+      font-size: qima-pixels-to-em(12);
+      color: $qima-color-neutral-carbon;
+      white-space: nowrap;
+
+      .on-text {
+        color: $qima-color-neutral-seal;
+      }
+    }
+  }
+
+  .email-divider {
+    height: qima-pixels-to-em(1);
+    background-color: $qima-color-neutral-pearl;
+    margin: qima-pixels-to-em(8) 0 qima-pixels-to-em(12);
+  }
+
+  .email-recipients {
+    display: flex;
+    flex-direction: row;
+    gap: qima-pixels-to-em(16);
+    margin-bottom: qima-pixels-to-em(8);
+    font-size: qima-pixels-to-em(14);
+    color: $qima-color-neutral-seal;
+
+    .email-to,
+    .email-cc {
+      display: flex;
+      align-items: baseline;
+      gap: qima-pixels-to-em(4);
+    }
+
+    .email-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: qima-pixels-to-em(2) qima-pixels-to-em(6);
+      background-color: $qima-color-pool-050;
+      color: $qima-color-pool-500;
+      font-size: qima-pixels-to-em(14);
+      font-weight: 600;
+      border-radius: qima-pixels-to-em(10);
+      transition:
+        background-color 200ms ease,
+        color 200ms ease;
+
+      &:hover {
+        background-color: $qima-color-pool-100;
+      }
+    }
+  }
+
+  .email-attachments {
+    .attachment-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: qima-pixels-to-em(4);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .attachment-content {
+        display: flex;
+        align-items: center;
+        gap: qima-pixels-to-em(4);
+        padding: qima-pixels-to-em(2) qima-pixels-to-em(8) qima-pixels-to-em(2) qima-pixels-to-em(10);
+        background-color: $qima-color-pool-050;
+        border-radius: qima-pixels-to-em(4);
+        transition: background-color 200ms ease;
+        cursor: pointer;
+
+        &:hover {
+          background-color: $qima-color-pool-100;
+        }
+
+        qima-icon {
+          color: $qima-color-pool-500;
+        }
+      }
+
+      .attachment-name {
+        font-size: qima-pixels-to-em(14);
+        color: $qima-color-pool-500;
+        word-break: break-word;
+        text-decoration: none;
+      }
+    }
+  }
+}

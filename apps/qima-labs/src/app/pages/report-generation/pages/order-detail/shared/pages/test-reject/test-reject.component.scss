@@ -1,0 +1,488 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+// Common mixins for reusable styles
+@mixin section-header-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: qima-pixels-to-em($qima-spacing-s);
+
+  .icon-label {
+    display: flex;
+    align-items: center;
+    gap: qima-pixels-to-em($qima-spacing-xs);
+
+    .label {
+      font-weight: bolder;
+      color: $qima-color-neutral-carbon;
+    }
+
+    img {
+      width: qima-pixels-to-em(20);
+      height: qima-pixels-to-em(20);
+    }
+  }
+
+  .edit-button {
+    display: flex;
+    align-items: center;
+    gap: qima-pixels-to-em($qima-spacing-xs);
+    background-color: $qima-color-pool-100;
+    color: $qima-color-pool-500;
+    border: none;
+    border-radius: qima-pixels-to-em(8);
+    padding: qima-pixels-to-em(8);
+    font-size: qima-pixels-to-em(14);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 200ms ease;
+
+    &:hover {
+      background-color: $qima-color-pool-200;
+    }
+
+    img {
+      width: qima-pixels-to-em(18);
+      height: qima-pixels-to-em(18);
+    }
+  }
+}
+
+@mixin table-base {
+  width: 100%;
+  border-collapse: collapse;
+  box-sizing: border-box;
+
+  .table-header {
+    background-color: $qima-color-neutral-white;
+
+    tr {
+      border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+    }
+
+    .header-cell {
+      @include qima-font(14px);
+
+      padding: qima-pixels-to-em(12) qima-pixels-to-em(16);
+      text-align: left;
+      color: $qima-color-neutral-carbon;
+      font-weight: 600;
+      box-sizing: border-box;
+
+      &:last-child {
+        border-right: none;
+      }
+
+      &.checkbox-cell {
+        text-align: center;
+        width: qima-pixels-to-em(30, 14);
+      }
+    }
+  }
+
+  // Table checkbox styles
+  .table-checkbox,
+  .table-input-checkbox {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+@mixin content-container-base {
+  border: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+  border-radius: qima-pixels-to-em(8);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.test-reject-container {
+  .form {
+    padding: qima-pixels-to-em(20) qima-pixels-to-em(28);
+    position: relative;
+    min-height: calc(100vh - #{qima-pixels-to-em(204)});
+    box-sizing: border-box;
+  }
+
+  .section {
+    margin-bottom: qima-pixels-to-em($qima-spacing-s);
+  }
+
+  .section-header {
+    margin-bottom: qima-pixels-to-em($qima-spacing-s);
+
+    .icon-label {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+
+      .label {
+        font-weight: bolder;
+        color: $qima-color-neutral-carbon;
+      }
+
+      img {
+        width: qima-pixels-to-em(20);
+        height: qima-pixels-to-em(20);
+      }
+    }
+  }
+
+  .head-checkbox {
+    // stylelint-disable-next-line selector-pseudo-element-no-unknown
+    ::ng-deep .qima-checkbox {
+      @include qima-width(qima-pixels-to-em(20, 14));
+      @include qima-height(qima-pixels-to-em(20, 14));
+    }
+  }
+
+  .counter-badge {
+    @include qima-font(12px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: qima-pixels-to-em($qima-spacing-min, 12) qima-pixels-to-em($qima-spacing-xs, 12);
+    background-color: $qima-color-pool-200;
+    border-radius: qima-pixels-to-em(12, 12);
+    color: $qima-color-pool-900;
+    font-weight: 600;
+  }
+
+  .checkbox-container {
+    .checkbox-title {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+      margin-bottom: qima-pixels-to-em($qima-spacing-xs);
+
+      .checkbox-label {
+        @include qima-font(14px);
+
+        cursor: pointer;
+        color: $qima-color-neutral-carbon;
+        transition: color 200ms ease;
+
+        &:hover {
+          color: $qima-color-pool-500;
+        }
+      }
+    }
+  }
+
+  .test-sections {
+    .test-sections-header {
+      @include section-header-base;
+    }
+
+    .test-sections-content {
+      @include content-container-base;
+
+      .test-sections-table {
+        @include table-base;
+
+        .test-section-row {
+          border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          &.no-border-bottom {
+            border-bottom: none;
+          }
+
+          // When this is the last row (no history or reason), add padding-bottom
+          &.last-row {
+            .test-section-field {
+              padding-bottom: qima-pixels-to-em(16);
+            }
+          }
+
+          td {
+            vertical-align: middle;
+            box-sizing: border-box;
+
+            &:last-child {
+              border-right: none;
+            }
+          }
+
+          // stylelint-disable-next-line
+          .test-section-field {
+            padding: qima-pixels-to-em(16);
+            // Default: no padding-bottom (will be added by last element)
+            padding-bottom: 0;
+
+            &.checkbox-field {
+              text-align: center;
+            }
+
+            &.test-name-field {
+              // stylelint-disable-next-line no-descending-specificity
+              .test-name {
+                @include qima-font(14px);
+
+                cursor: pointer;
+                color: $qima-color-neutral-carbon;
+                display: block;
+                word-wrap: break-word;
+                max-width: 100%;
+
+                &:hover {
+                  color: $qima-color-pool-500;
+                }
+              }
+            }
+          }
+        }
+
+        .test-section-history-row {
+          .test-section-history-cell {
+            padding: qima-pixels-to-em(12) qima-pixels-to-em(16);
+            background-color: $qima-color-neutral-white;
+            // Default: no border-bottom and no padding-bottom
+            border-bottom: none;
+            padding-bottom: 0;
+          }
+
+          // Only add border-bottom and padding-bottom when there's no reason row after it
+          &.last-row {
+            .test-section-history-cell {
+              border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+              padding-bottom: qima-pixels-to-em(12);
+            }
+          }
+        }
+
+        .test-section-reason-row {
+          .test-section-reason-cell {
+            padding: qima-pixels-to-em(12) qima-pixels-to-em(16);
+            background-color: $qima-color-neutral-white;
+            // Always add border-bottom and padding-bottom for reason row (it's always the last row when present)
+            border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+            padding-bottom: qima-pixels-to-em(12);
+
+            // stylelint-disable-next-line selector-type-no-unknown
+            qima-input-textarea {
+              width: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.photo-sections {
+  .photo-sections-header {
+    @include section-header-base;
+  }
+
+  .photo-sections-content {
+    @include content-container-base;
+
+    .photo-sections-table {
+      @include table-base;
+
+      .section-header {
+        background-color: $qima-color-neutral-cloud;
+        border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+
+        .section-name-cell {
+          @include qima-font(12px);
+
+          padding: qima-pixels-to-em(8, 12) qima-pixels-to-em(16, 12);
+          font-weight: 600;
+          color: $qima-color-neutral-carbon;
+        }
+      }
+
+      .photo-section-row {
+        border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &.no-border-bottom {
+          border-bottom: none;
+        }
+
+        // When this is the last row (no history or reason), add padding-bottom
+        &.last-row {
+          .photo-section-field {
+            padding-bottom: qima-pixels-to-em(16);
+          }
+        }
+
+        // stylelint-disable-next-line no-descending-specificity
+        td {
+          vertical-align: middle;
+          box-sizing: border-box;
+
+          // stylelint-disable-next-line no-descending-specificity
+          &:last-child {
+            border-right: none;
+          }
+        }
+
+        // stylelint-disable-next-line no-descending-specificity
+        .photo-section-field {
+          padding: qima-pixels-to-em(16);
+          // Default: no padding-bottom (will be added by last element)
+          padding-bottom: 0;
+
+          &.checkbox-field {
+            text-align: center;
+          }
+
+          &.photo-field {
+            .photo-info {
+              display: flex;
+              align-items: center;
+              gap: qima-pixels-to-em($qima-spacing-s);
+              cursor: pointer;
+              padding: qima-pixels-to-em(4);
+              border-radius: qima-pixels-to-em(4);
+              transition: color 200ms ease;
+
+              &:hover {
+                color: $qima-color-pool-500;
+              }
+
+              .photo-preview {
+                width: qima-pixels-to-em(48);
+                height: qima-pixels-to-em(48);
+                border-radius: qima-pixels-to-em(4);
+                overflow: hidden;
+                border: qima-pixels-to-em(1) solid $qima-color-neutral-cloud;
+                flex-shrink: 0;
+              }
+
+              .photo-details {
+                flex: 1;
+                min-width: 0;
+
+                .photo-filename {
+                  @include qima-font(14px);
+
+                  color: inherit;
+                  font-weight: 600;
+                  margin-bottom: qima-pixels-to-em(4);
+                  word-break: break-all;
+                  display: flex;
+                  align-items: center;
+
+                  .suffix-icon {
+                    width: qima-pixels-to-em(18);
+                    height: qima-pixels-to-em(18);
+                    margin-left: qima-pixels-to-em($qima-spacing-xs);
+                    object-fit: contain;
+                  }
+                }
+
+                .photo-description {
+                  @include qima-font(12px);
+
+                  color: $qima-color-neutral-seal;
+                  line-height: 1.33;
+                  display: -webkit-box;
+                  line-clamp: 3;
+                  -webkit-line-clamp: 3;
+                  -webkit-box-orient: vertical;
+                  overflow: hidden;
+                }
+              }
+            }
+          }
+
+          &.text-field {
+            // stylelint-disable-next-line no-descending-specificity
+            .test-name {
+              @include qima-font(14px);
+
+              cursor: pointer;
+              color: $qima-color-neutral-carbon;
+
+              // stylelint-disable-next-line no-descending-specificity
+              &:hover {
+                color: $qima-color-pool-500;
+              }
+            }
+          }
+        }
+      }
+
+      .photo-section-history-row {
+        .photo-section-history-cell {
+          padding: qima-pixels-to-em(12) qima-pixels-to-em(16);
+          background-color: $qima-color-neutral-white;
+          // Default: no border-bottom and no padding-bottom
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        // Only add border-bottom and padding-bottom when there's no reason row after it
+        &.last-row {
+          .photo-section-history-cell {
+            border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+            padding-bottom: qima-pixels-to-em(12);
+          }
+        }
+      }
+
+      .photo-section-reason-row {
+        .photo-section-reason-cell {
+          padding: qima-pixels-to-em(12) qima-pixels-to-em(16);
+          background-color: $qima-color-neutral-white;
+          // Always add border-bottom and padding-bottom for reason row (it's always the last row when present)
+          border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+          padding-bottom: qima-pixels-to-em(12);
+
+          // stylelint-disable-next-line selector-type-no-unknown, no-descending-specificity
+          qima-input-textarea {
+            width: 100%;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Fixed Footer Buttons
+.footerButtons__container {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-s);
+  position: sticky;
+  bottom: 0;
+  background-color: $qima-color-neutral-white;
+  border-top: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+  height: qima-pixels-to-em(72);
+  z-index: 10;
+  box-sizing: border-box;
+  padding: qima-pixels-to-em(12) qima-pixels-to-em(28);
+}
+
+.history-cell {
+  padding: qima-pixels-to-em($qima-spacing-s);
+}
+
+.reject-reason-container {
+  @include qima-font(14px);
+
+  display: flex;
+  align-items: center;
+  gap: qima-pixels-to-em($qima-spacing-base, 14);
+
+  .reason-date {
+    color: $qima-color-neutral-seal;
+  }
+
+  .reason-content {
+    color: $qima-color-cherry-900;
+  }
+}

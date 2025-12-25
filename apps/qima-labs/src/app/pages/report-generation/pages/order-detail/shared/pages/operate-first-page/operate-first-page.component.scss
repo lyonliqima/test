@@ -1,0 +1,330 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.operate-first-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  &__form {
+    flex: 1;
+
+    .padding-container {
+      padding: qima-pixels-to-em(20) qima-pixels-to-em(28);
+    }
+
+    &-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: qima-pixels-to-em($qima-spacing-l);
+      margin-bottom: qima-pixels-to-em($qima-spacing-l);
+    }
+
+    &-row {
+      display: flex;
+      gap: qima-pixels-to-em($qima-spacing-l);
+      margin-bottom: qima-pixels-to-em($qima-spacing-l);
+
+      &--testing-period {
+        align-items: flex-end;
+      }
+    }
+
+    &-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: qima-pixels-to-em($qima-spacing-m);
+    }
+
+    &-field {
+      display: flex;
+      flex-direction: column;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+      position: relative;
+
+      &--full {
+        width: 100%;
+        grid-column: 1 / -1;
+      }
+
+      &--testing-period {
+        flex: 1;
+      }
+
+      &--full-width {
+        width: 100%;
+      }
+
+      &__label {
+        color: $qima-color-neutral-seal;
+        font-size: qima-pixels-to-em(14);
+      }
+
+      &__required {
+        color: $qima-color-cherry-500;
+        margin-left: qima-pixels-to-em($qima-spacing-base);
+      }
+
+      &__optional {
+        @include qima-font(14px);
+
+        color: $qima-color-neutral-smoke;
+        margin-left: qima-pixels-to-em($qima-spacing-base, 14);
+      }
+
+      &__error {
+        color: $qima-color-cherry-500;
+        font-size: qima-pixels-to-em(12);
+        margin-top: qima-pixels-to-em($qima-spacing-base, 12);
+        position: absolute;
+        bottom: qima-pixels-to-em(-20, 12);
+      }
+    }
+
+    &-actions {
+      &--submit {
+        position: sticky;
+        bottom: 0;
+        background-color: $qima-color-neutral-white;
+        border-top: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+        padding: qima-pixels-to-em(20) qima-pixels-to-em(28);
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: qima-pixels-to-em($qima-spacing-xs);
+        z-index: 1000;
+        box-sizing: border-box;
+      }
+
+      &__button-group {
+        display: flex;
+        align-items: center;
+        gap: qima-pixels-to-em($qima-spacing-xs);
+      }
+
+      &__add-button {
+        background-color: $qima-color-pool-100;
+        border: none;
+        border-radius: qima-pixels-to-em(8, 14);
+        color: $qima-color-pool-500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: qima-pixels-to-em($qima-spacing-xs, 14);
+        height: qima-pixels-to-em(48, 14);
+        padding: qima-pixels-to-em($qima-spacing-xs, 14) qima-pixels-to-em($qima-spacing-s, 14);
+        font-size: qima-pixels-to-em(14);
+        transition: background-color 200ms ease;
+
+        &:hover {
+          background-color: $qima-color-pool-200;
+        }
+      }
+    }
+  }
+
+  &__testing-periods {
+    margin-bottom: qima-pixels-to-em($qima-spacing-l);
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    gap: qima-pixels-to-em($qima-spacing-m);
+    position: relative;
+  }
+
+  &__testing-period {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    &__label {
+      color: $qima-color-neutral-seal;
+      font-size: qima-pixels-to-em(14);
+      margin-bottom: qima-pixels-to-em($qima-spacing-xs, 14);
+    }
+
+    &:first-child {
+      .operate-first-page__testing-period__label {
+        display: block;
+      }
+    }
+
+    &:not(:first-child) {
+      .operate-first-page__testing-period__label {
+        display: none;
+      }
+    }
+
+    &__row {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-s);
+      width: 100%;
+      position: relative;
+    }
+
+    &__date-range-field {
+      border: qima-pixels-to-em(1) solid $qima-color-neutral-smoke;
+      border-radius: qima-pixels-to-em(8);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-s);
+      background-color: $qima-color-neutral-white;
+      box-sizing: border-box;
+      flex: 1;
+      min-height: qima-pixels-to-em(48);
+      margin-right: qima-pixels-to-em(12);
+
+      &.error {
+        border-color: $qima-color-cherry-500;
+      }
+    }
+
+    &__date-inputs {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em(20);
+      flex: 1;
+    }
+
+    &__date-field {
+      flex: 1;
+      // stylelint-disable-next-line selector-pseudo-element-no-unknown, selector-type-no-unknown
+      ::ng-deep qima-input-date {
+        .qima-input-date {
+          border: none !important;
+          padding: 0 !important;
+          background: transparent !important;
+          min-height: auto !important;
+
+          &:is(.qima-input-date--has-focus):not(.qima-input-date--border-none) {
+            box-shadow: none;
+          }
+
+          .qima-input-date__input {
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+          }
+        }
+      }
+    }
+
+    &__to-label {
+      color: $qima-color-neutral-carbon;
+      font-size: qima-pixels-to-em(16);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    &__actions {
+      display: flex;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+      align-items: center;
+      flex-shrink: 0;
+      margin-left: qima-pixels-to-em($qima-spacing-s);
+      position: absolute;
+      left: 100%;
+
+      .delete-button {
+        position: relative;
+      }
+    }
+  }
+
+  &__photo-upload {
+    margin-bottom: qima-pixels-to-em($qima-spacing-l);
+
+    &__content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: qima-pixels-to-em($qima-spacing-m);
+    }
+
+    &__label {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+    }
+
+    &__icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: qima-pixels-to-em(20);
+      height: qima-pixels-to-em(20);
+      color: $qima-color-pool-900;
+    }
+
+    &__text {
+      color: $qima-color-neutral-carbon;
+      font-size: qima-pixels-to-em(16);
+      font-weight: 600;
+    }
+
+    &__actions {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  .photo-area {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: qima-pixels-to-em($qima-spacing-l);
+
+    .photo-section {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+
+      .operate-first-page__form-field__error {
+        top: qima-pixels-to-em(100, 12);
+      }
+    }
+
+    .photo-section-header {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-base);
+      margin-bottom: qima-pixels-to-em($qima-spacing-s);
+
+      &__icon {
+        width: qima-pixels-to-em(20);
+        height: qima-pixels-to-em(20);
+        color: $qima-color-pool-500;
+      }
+
+      &__tag {
+        .tag-content {
+          background-color: $qima-color-pool-100;
+          color: $qima-color-pool-500;
+          font-size: qima-pixels-to-em(12);
+          font-weight: 600;
+          text-transform: uppercase;
+          padding: qima-pixels-to-em($qima-spacing-min, 12) qima-pixels-to-em(6, 12);
+          border-radius: qima-pixels-to-em(4, 12);
+        }
+      }
+    }
+
+    .photo-cards-container {
+      display: flex;
+      flex-direction: column;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+
+      // stylelint-disable-next-line selector-pseudo-element-no-unknown
+      ::ng-deep .qima-image-select__field--size-medium {
+        @include qima-height(qima-pixels-to-em(64));
+      }
+    }
+
+    .photo-preview-container {
+      margin-top: qima-pixels-to-em($qima-spacing-s);
+    }
+  }
+}

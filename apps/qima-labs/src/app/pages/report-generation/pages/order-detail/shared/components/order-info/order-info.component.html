@@ -1,0 +1,245 @@
+<!-- Header with Selector -->
+<div
+  class="order-info"
+  *appUserPermission="['INFO:PAGE:VIEW']"
+>
+  <div class="order-info__header">
+    <qima-input-select
+      [(ngModel)]="selectedSection"
+      (ngModelChange)="onSectionChange($event)"
+      [qimaInputSelectHasClearButton]="false"
+      [qimaInputSelectBorder]="qimaInput.inputBorder.FULL"
+      [qimaInputSelectSize]="qimaInput.inputSize.LARGE"
+      class="order-info__header__select order-info__header__select--padded"
+    >
+      <qima-menu>
+        <qima-menu-item-text
+          *ngFor="let option of sectionOptions"
+          [qimaMenuItemTextLabel]="option.label | translate"
+          [qimaMenuItemTextValue]="option.value"
+          appNgForTrackByUuid
+        ></qima-menu-item-text>
+      </qima-menu>
+    </qima-input-select>
+  </div>
+  <div
+    class="order-info__content"
+    [appLoading]="isLoading"
+    *appUserPermission="['INFO:PAGE:VIEW']"
+  >
+    <ng-container [ngSwitch]="selectedSection">
+      <!-- Recipients Data -->
+      <div
+        *ngSwitchCase="eOrderInfoSection.RECIPIENTS"
+        class="order-info__content__section"
+      >
+        <div class="order-info__content__grid">
+          <ng-container
+            *ngFor="let entry of recipientFieldsWithLabels"
+            appNgForTrackByUuid
+          >
+            <div class="order-info__content__field">
+              <div class="order-info__content__field__label">
+                {{ entry.label | translate }}
+              </div>
+              <div class="order-info__content__field__value">
+                {{ entry.displayValue }}
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Sample Info Data -->
+      <div
+        *ngSwitchCase="eOrderInfoSection.SAMPLE_INFO"
+        class="order-info__content__section"
+      >
+        <div class="order-info__content__grid">
+          <ng-container
+            *ngFor="let entry of sampleInfoFieldsWithMeta"
+            appNgForTrackByUuid
+          >
+            <div class="order-info__content__field">
+              <div class="order-info__content__field__label">
+                {{ entry.label | translate }}
+              </div>
+              <div class="order-info__content__field__value">
+                <!-- Tag fields (special handling for region/country fields) -->
+                <ng-container *ngIf="entry.isTagField && entry.value; else normalField">
+                  <div class="order-info__content__field__tags">
+                    <div
+                      *ngFor="let tag of entry.displayTags"
+                      class="order-info__content__field__tag"
+                      appNgForTrackByUuid
+                    >
+                      {{ tag }}
+                    </div>
+                    <div
+                      *ngIf="entry.extraTagsCount > 0"
+                      class="order-info__content__field__tag order-info__content__field__tag--extra"
+                      [attr.data-title]="entry.extraTagsTooltip"
+                    >
+                      +{{ entry.extraTagsCount }}
+                    </div>
+                  </div>
+                </ng-container>
+
+                <!-- Normal fields -->
+                <ng-template #normalField>
+                  <span>
+                    {{ entry.displayValue }}
+                  </span>
+                </ng-template>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Custom Fields Data -->
+      <div
+        *ngSwitchCase="eOrderInfoSection.SAMPLE_CUSTOM_FIELDS"
+        class="order-info__content__section"
+      >
+        <ng-container *ngIf="hasCustomFields">
+          <div class="order-info__content__grid">
+            <ng-container
+              *ngFor="let field of customFieldsData"
+              appNgForTrackByUuid
+            >
+              <div class="order-info__content__field">
+                <div class="order-info__content__field__label">
+                  {{ field.fieldLabel }}
+                </div>
+                <div class="order-info__content__field__value">
+                  {{ field.displayValue }}
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+
+        <!-- Empty state for custom fields -->
+        <div
+          *ngIf="!hasCustomFields"
+          class="order-info__content__empty"
+        >
+          <app-empty-content [emptyContentMessage]="'COMMON.TABLE_EMPTY_MESSAGE_SHORT' | translate"></app-empty-content>
+        </div>
+      </div>
+
+      <!-- Style Info Data -->
+      <div
+        *ngSwitchCase="eOrderInfoSection.STYLE_INFO"
+        class="order-info__content__section"
+      >
+        <ng-container *ngIf="hasStyleInfo">
+          <!-- General Style Information -->
+          <div class="order-info__content__general-style">
+            <ng-container
+              *ngFor="let entry of generalStyleFieldsWithLabels"
+              appNgForTrackByUuid
+            >
+              <div class="order-info__content__field">
+                <div class="order-info__content__field__label">
+                  {{ entry.label | translate }}
+                </div>
+                <div class="order-info__content__field__value">
+                  {{ entry.displayValue }}
+                </div>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- Individual Style Information -->
+          <div
+            *ngFor="let orderStyleData of allOrderStyleFields; let i = index"
+            class="order-info__content__style-block"
+          >
+            <div class="order-info__content__style-block__content">
+              <div class="order-info__content__style-fields">
+                <ng-container
+                  *ngFor="let entry of orderStyleData.fields"
+                  appNgForTrackByUuid
+                >
+                  <div class="order-info__content__field order-info__content__field--horizontal">
+                    <div class="order-info__content__field__label">
+                      {{ entry.label | translate }}
+                    </div>
+                    <div class="order-info__content__field__value">
+                      <!-- Custom Fields with special alignment -->
+                      <ng-container *ngIf="entry.key === 'customFields' && entry.customFields">
+                        <div
+                          *ngFor="let field of entry.customFields; let i = index"
+                          class="custom-field-item"
+                        >
+                          <span class="custom-field-number">{{ i + 1 }}.</span>
+                          <span class="custom-field-label">{{ field.fieldLabel }}</span>
+                          <span
+                            *ngIf="field.fieldValue"
+                            class="custom-field-value"
+                          >
+                            [{{ field.fieldValue }}]</span
+                          >
+                        </div>
+                      </ng-container>
+                      <!-- Normal fields -->
+                      <ng-container *ngIf="entry.key !== 'customFields'">
+                        <span [innerHTML]="entry.displayValue"></span>
+                      </ng-container>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Empty state for style info -->
+        <div
+          *ngIf="!hasStyleInfo"
+          class="order-info__content__empty"
+        >
+          <app-empty-content [emptyContentMessage]="'COMMON.TABLE_EMPTY_MESSAGE_SHORT' | translate"></app-empty-content>
+        </div>
+      </div>
+
+      <!-- Product Classification Info Data -->
+      <div
+        *ngSwitchCase="eOrderInfoSection.PRODUCT_CLASSIFICATION_INFO"
+        class="order-info__content__section"
+      >
+        <div class="order-info__content__grid">
+          <ng-container
+            *ngFor="let entry of productClassificationInfoFieldsWithLabels"
+            appNgForTrackByUuid
+          >
+            <div class="order-info__content__field">
+              <div class="order-info__content__field__label">
+                {{ entry.label | translate }}
+              </div>
+              <div class="order-info__content__field__value">
+                {{ entry.displayValue }}
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Empty State -->
+    <div
+      *ngIf="shouldShowEmptyState"
+      class="order-info__content__empty"
+    >
+      <qima-icon
+        [qimaIconName]="qimaIcon.iconName.REPORTS"
+        class="order-info__content__empty__icon"
+      ></qima-icon>
+      <span class="order-info__content__empty__text">
+        {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.ORDER_INFO.NO_DATA' | translate }}
+      </span>
+    </div>
+  </div>
+</div>

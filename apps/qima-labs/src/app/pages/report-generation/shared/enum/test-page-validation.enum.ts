@@ -1,0 +1,5 @@
+export enum ETestPageValidation {
+  SUCCESS = 0,
+  TEST_RESULT_AND_TEST_POINT_EMPTY = 5001,
+  TEST_RESULT_NOT_FOUND = 3355,
+}

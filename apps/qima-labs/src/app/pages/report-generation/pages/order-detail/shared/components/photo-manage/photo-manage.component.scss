@@ -1,0 +1,266 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+* {
+  box-sizing: border-box;
+}
+
+.photo-manage-container {
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: qima-pixels-to-em($qima-spacing-xs);
+
+    .icon-label {
+      display: flex;
+      align-items: center;
+      gap: qima-pixels-to-em($qima-spacing-xs);
+
+      .label {
+        @include qima-font(14px);
+
+        font-weight: bolder;
+        color: $qima-color-neutral-carbon;
+      }
+
+      .photo-count {
+        @include qima-font(12px);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: qima-pixels-to-em($qima-spacing-min, 12) qima-pixels-to-em($qima-spacing-xs, 12);
+        background-color: $qima-color-pool-200;
+        border-radius: qima-pixels-to-em(12, 12);
+        color: $qima-color-pool-900;
+        font-weight: bolder;
+      }
+    }
+  }
+
+  // stylelint-disable-next-line selector-pseudo-element-no-unknown
+  ::ng-deep qima-button {
+    .qima-button__icon--left {
+      transition: transform 300ms ease-in-out;
+    }
+
+    &:hover .qima-button__icon--left {
+      transform: rotate(180deg);
+    }
+  }
+
+  .photo-area {
+    margin-top: qima-pixels-to-em(10);
+    overflow: auto;
+    display: block;
+
+    .photo-table {
+      width: 100%;
+      border-collapse: collapse;
+      display: table;
+
+      .table-header {
+        background-color: $qima-color-neutral-white;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+
+        tr {
+          border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+        }
+
+        .header-cell {
+          @include qima-font(14px);
+
+          padding: qima-pixels-to-em($qima-spacing-xs, 14) qima-pixels-to-em($qima-spacing-s, 14);
+          text-align: left;
+          color: $qima-color-neutral-carbon;
+          font-weight: bolder;
+
+          &:last-child {
+            border-right: none;
+          }
+
+          &.photo-cell {
+            text-align: left;
+          }
+
+          &.name-column {
+            padding-left: qima-pixels-to-em($qima-spacing-s);
+          }
+
+          &.test-name-column {
+            width: auto;
+          }
+
+          &.upload-date-column {
+            width: qima-pixels-to-em(120);
+          }
+
+          &.upload-by-column {
+            width: qima-pixels-to-em(120);
+          }
+
+          &.actions-column {
+            width: qima-pixels-to-em(60);
+          }
+        }
+      }
+
+      .section-header {
+        background-color: $qima-color-neutral-cloud;
+        border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-cloud;
+
+        .section-name-cell {
+          @include qima-font(12px);
+
+          font-weight: 600;
+          color: $qima-color-neutral-carbon;
+          border-top: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+          border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+          padding-left: qima-pixels-to-em($qima-spacing-s, 12);
+        }
+
+        .empty-cell {
+          border-right: qima-pixels-to-em(1) solid $qima-color-neutral-cloud;
+          background-color: $qima-color-neutral-mist;
+
+          &:last-child {
+            border-right: none;
+          }
+        }
+      }
+
+      .photo-row {
+        border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+
+        &.has-reject-reason {
+          border-bottom-width: 0;
+        }
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        td {
+          vertical-align: middle;
+
+          &:last-child {
+            border-right: none;
+          }
+        }
+
+        .photo-cell {
+          display: flex;
+          align-items: center;
+          padding: qima-pixels-to-em($qima-spacing-base) qima-pixels-to-em($qima-spacing-xs);
+          gap: qima-pixels-to-em($qima-spacing-m);
+
+          .photo-info {
+            display: flex;
+            align-items: center;
+            gap: qima-pixels-to-em($qima-spacing-s);
+            flex: 1;
+
+            .photo-preview {
+              width: qima-pixels-to-em(48);
+              height: qima-pixels-to-em(48);
+              border-radius: qima-pixels-to-em($qima-spacing-xs);
+              overflow: hidden;
+              border: qima-pixels-to-em(1) solid $qima-color-neutral-cloud;
+              flex-shrink: 0;
+
+              .photo-thumbnail {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+              }
+            }
+
+            .photo-details {
+              flex: 1;
+              min-width: 0;
+
+              .photo-filename {
+                @include qima-font(12px);
+
+                color: $qima-color-neutral-carbon;
+                margin-bottom: qima-pixels-to-em($qima-spacing-base, 12);
+                word-break: break-all;
+                display: flex;
+                align-items: center;
+
+                .suffix-icon {
+                  width: qima-pixels-to-em(18);
+                  height: qima-pixels-to-em(18);
+                  margin-left: qima-pixels-to-em($qima-spacing-xs);
+                  object-fit: contain;
+                }
+              }
+
+              .photo-description {
+                @include qima-font(12px);
+
+                color: $qima-color-neutral-seal;
+                line-height: 1.33;
+                display: -webkit-box;
+                line-clamp: 3;
+                -webkit-line-clamp: 3;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+              }
+            }
+          }
+        }
+
+        .test-name-cell,
+        .upload-date-cell,
+        .upload-by-cell {
+          @include qima-font(12px);
+
+          padding: qima-pixels-to-em($qima-spacing-xs, 12) qima-pixels-to-em($qima-spacing-s, 12);
+          color: $qima-color-neutral-seal;
+        }
+
+        .actions-cell {
+          text-align: center;
+          padding: qima-pixels-to-em($qima-spacing-m) qima-pixels-to-em($qima-spacing-s);
+
+          // stylelint-disable-next-line selector-pseudo-element-no-unknown
+          ::ng-deep qima-button {
+            .qima-button {
+              width: qima-pixels-to-em(36);
+              height: qima-pixels-to-em(36);
+              border-radius: qima-pixels-to-em($qima-spacing-s);
+              background-color: transparent;
+
+              &:hover {
+                background-color: $qima-color-neutral-mist;
+              }
+
+              .qima-icon {
+                color: $qima-color-neutral-carbon;
+              }
+            }
+          }
+        }
+      }
+
+      .reject-reason-row {
+        border-bottom: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+
+        .reject-reason-cell {
+          .reject-reason-content {
+            @include qima-font(12px);
+
+            color: $qima-color-cherry-900;
+            padding: 0 qima-pixels-to-em(8, 12);
+            word-break: break-all;
+          }
+        }
+      }
+    }
+  }
+}

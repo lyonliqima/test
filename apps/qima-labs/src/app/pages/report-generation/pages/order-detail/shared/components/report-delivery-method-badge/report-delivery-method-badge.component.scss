@@ -1,0 +1,33 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.report-delivery-method-badge {
+  @include flex-layout(row, center, center);
+
+  gap: qima-pixels-to-em($qima-spacing-xs);
+  padding: qima-pixels-to-em(2) qima-pixels-to-em(16);
+  border: qima-pixels-to-em(1) solid $qima-color-neutral-pearl;
+  border-radius: qima-pixels-to-em(32);
+  height: qima-pixels-to-em(36);
+  box-sizing: border-box;
+  white-space: nowrap;
+
+  &__label {
+    @include qima-font-in-em(14, 600, normal, 20px);
+
+    color: $qima-color-neutral-seal;
+  }
+
+  &__value {
+    @include qima-font-in-em(14, 600, normal, 20px);
+
+    &--online {
+      color: $qima-decorative-olive;
+    }
+
+    &--offline {
+      color: $qima-color-neutral-smoke;
+    }
+  }
+}

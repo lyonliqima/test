@@ -1,0 +1,256 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+.generate-final-report-dialog {
+  width: qima-pixels-to-em(424);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  &--full-page {
+    width: 100%;
+    height: calc(100vh - #{qima-pixels-to-em(148)});
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .content {
+      padding-top: 0 !important;
+    }
+
+    .foot {
+      margin-top: 0 !important;
+      border-top: unset !important;
+    }
+  }
+
+  // stylelint-disable-next-line selector-type-no-unknown, selector-pseudo-element-no-unknown
+  ::ng-deep app-dialog-common {
+    position: relative;
+    height: 100%;
+    display: flex;
+    min-height: 0;
+
+    .dialog-common {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    // stylelint-disable-next-line selector-type-no-unknown
+    app-dialog-header {
+      position: relative;
+      z-index: 10;
+
+      .dialog-header__close {
+        position: absolute !important;
+        top: qima-pixels-to-em(0) !important;
+        right: qima-pixels-to-em(16) !important;
+        z-index: 1;
+        width: qima-pixels-to-em(20);
+        height: qima-pixels-to-em(20);
+
+        .qima-icon {
+          color: $qima-color-neutral-carbon;
+        }
+      }
+    }
+  }
+
+  .content {
+    padding-top: qima-pixels-to-em(20);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: center;
+    min-height: 0;
+
+    form {
+      height: 100%;
+      min-height: 0;
+    }
+
+    .steps-container {
+      display: flex;
+      justify-content: center;
+      height: 100%;
+
+      // stylelint-disable-next-line selector-type-no-unknown
+      app-qima-stepper {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        align-items: center;
+        position: relative;
+
+        // stylelint-disable-next-line selector-pseudo-element-no-unknown
+        ::ng-deep .stepper {
+          width: qima-pixels-to-em(164);
+
+          .stepper__step {
+            .step__label {
+              min-width: qima-pixels-to-em(132);
+              width: qima-pixels-to-em(160);
+              max-width: unset;
+              font-size: qima-pixels-to-em(12, 14);
+              white-space: nowrap;
+            }
+          }
+        }
+
+        .testing-period-section {
+          margin-top: qima-pixels-to-em(16);
+
+          &__label {
+            font-size: qima-pixels-to-em(14);
+            margin-bottom: qima-pixels-to-em(4);
+          }
+
+          &__items {
+            display: flex;
+            flex-direction: column;
+            gap: qima-pixels-to-em(12);
+          }
+
+          &__item {
+            display: flex;
+            flex-direction: column;
+            gap: qima-pixels-to-em(12);
+
+            &__date-inputs {
+              display: flex;
+              align-items: center;
+              gap: qima-pixels-to-em(8);
+            }
+
+            &__action {
+              margin-top: qima-pixels-to-em(12, 14);
+            }
+
+            &__error {
+              color: $qima-color-cherry-500;
+              font-size: qima-pixels-to-em(12);
+              margin-top: qima-pixels-to-em($qima-spacing-base, 12);
+              position: absolute;
+              bottom: qima-pixels-to-em(130, 12);
+            }
+          }
+
+          .error-message {
+            @include qima-font-in-em(14);
+
+            display: flex;
+            align-items: flex-start;
+            gap: qima-pixels-to-em($qima-spacing-xs, 14);
+            color: $qima-color-cherry-900;
+            margin-top: qima-pixels-to-em($qima-spacing-xs, 14);
+            padding: qima-pixels-to-em($qima-spacing-s, 14) qima-pixels-to-em($qima-spacing-m, 14);
+            background-color: $qima-color-cherry-100;
+            border-radius: qima-pixels-to-em(8, 14);
+
+            .error-icon {
+              color: $qima-color-cherry-500;
+              background-color: $qima-color-cherry-100;
+              margin-top: qima-pixels-to-em(2, 14);
+            }
+          }
+        }
+
+        .report-type-section {
+          margin-top: qima-pixels-to-em($qima-spacing-xs);
+
+          &__label {
+            font-size: qima-pixels-to-em(14);
+            margin-bottom: qima-pixels-to-em(4, 14);
+          }
+        }
+
+        .nabl-report {
+          @include qima-font(14px);
+
+          width: 100%;
+          margin-top: qima-pixels-to-em($qima-spacing-xs);
+          gap: qima-pixels-to-em($qima-spacing-s);
+          color: $qima-color-neutral-carbon;
+          display: flex;
+          align-items: center;
+
+          &__label {
+            cursor: pointer;
+          }
+        }
+
+        // Step 2: Preview Report
+        .preview-section {
+          width: 100%;
+          display: flex;
+          flex: 1;
+          // min-height: qima-pixels-to-em(600);
+          min-height: 0;
+          background-color: #f8f9fa;
+          border-radius: qima-pixels-to-em(8);
+          border: qima-pixels-to-em(1) solid #dee2e6;
+          overflow: hidden;
+          box-sizing: border-box;
+
+          .loading-preview,
+          .no-preview {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: qima-pixels-to-em(40);
+            background-color: $qima-color-neutral-white;
+            // color: #6c757d;
+
+            img {
+              width: qima-pixels-to-em(160);
+              height: qima-pixels-to-em(160);
+              padding-bottom: qima-pixels-to-em(20);
+            }
+
+            p {
+              margin: 0;
+              font-size: qima-pixels-to-em(16, 18);
+              text-align: center;
+            }
+          }
+
+          // stylelint-disable-next-line selector-type-no-unknown
+          app-pdf-preview {
+            flex: 1;
+            height: 100%;
+            width: 100%;
+            border-radius: qima-pixels-to-em(8);
+            background-color: $qima-color-neutral-cloud;
+          }
+        }
+      }
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-direction: row;
+    gap: qima-pixels-to-em(12);
+  }
+}
+
+// stylelint-disable-next-line selector-pseudo-element-no-unknown
+::ng-deep .generate-final-report-dialog-cdk.step2-active {
+  position: fixed !important;
+  top: 68px !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: calc(100vh - #{qima-pixels-to-em(68)}) !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  z-index: 9999 !important;
+  border-top-left-radius: qima-pixels-to-em(12);
+  border-top-right-radius: qima-pixels-to-em(12);
+  padding-top: qima-pixels-to-em(40) !important;
+  padding-bottom: qima-pixels-to-em(40) !important;
+}

@@ -1,0 +1,72 @@
+<div
+  class="rh-content"
+  [appLoading]="isLoading"
+>
+  <div class="rh-header">
+    <h3 class="rh-title">
+      {{ 'QIMA-LABS.TEST_SET_UP.REJECT_REASON' | translate }}
+    </h3>
+  </div>
+
+  <div
+    class="rh-body"
+    *ngIf="rejectHistoryData && !isLoading && hasAnyHistoryData"
+  >
+    <!-- First Page Section -->
+    <div
+      class="rh-section"
+      *ngIf="rejectHistoryData.firstPageSection?.history"
+    >
+      <div class="rh-container">
+        <div class="rh-section-title">
+          {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.TEST_APPROVAL.FIRST_PAGE' | translate }}
+        </div>
+        <div class="rh-section-content">{{ rejectHistoryData?.firstPageSection?.history?.[0]?.content || '--' }}</div>
+      </div>
+    </div>
+
+    <!-- Test Sections -->
+    <div
+      class="rh-section"
+      *ngIf="hasTestSectionsWithHistory"
+    >
+      @for (testSection of rejectHistoryData.testSections; track testSection.reportTestId) {
+        <div class="rh-container">
+          <ng-container *ngIf="testSection.history?.length">
+            <div class="rh-section-title">{{ testSection.testName }}</div>
+            <div class="rh-section-content">{{ testSection.history?.[0]?.content || '--' }}</div>
+          </ng-container>
+        </div>
+      }
+    </div>
+
+    <!-- Photo Sections -->
+    <div
+      class="rh-section rh-photo-section"
+      *ngIf="hasPhotoSectionsWithHistory"
+    >
+      @for (photoSection of photoSectionsArray; track photoSection.reportPhotoId) {
+        <ng-container *ngIf="photoSection.history?.length">
+          <div class="rh-photo-item">
+            <div class="rh-photo-thumbnail">
+              <app-image-preview
+                [imagePreviewShowThumbnailBorder]="false"
+                [imagePreviewThumbnailSize]="_thumbnailSize.SMALL"
+                imagePreviewThumbnailBorderRadius="4px"
+                imagePreviewThumbnailHeight="48px"
+                imagePreviewThumbnailWidth="48px"
+                [imagePreviewList]="[{ url: photoSection.photoUrl }]"
+              ></app-image-preview>
+            </div>
+            <div class="rh-photo-info">
+              <div class="rh-photo-name">{{ photoSection.photoName }}</div>
+            </div>
+          </div>
+          <div class="rh-section-content">{{ photoSection.history?.[0]?.content || '--' }}</div>
+        </ng-container>
+      }
+    </div>
+  </div>
+
+  <app-empty-content *ngIf="(!rejectHistoryData || !hasAnyHistoryData) && !isLoading"></app-empty-content>
+</div>

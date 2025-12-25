@@ -1,0 +1,70 @@
+<div class="reject-reason-dialog">
+  <app-dialog-common [dialogCommonTitle]="dialogData.title | translate">
+    <div class="content">
+      <form [formGroup]="rejectForm">
+        <!-- Reject Reason Dropdown -->
+        <div class="form-field">
+          <label class="form-label">
+            {{ 'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.REJECT_REASON_LABEL' | translate }}
+          </label>
+          <qima-input-select
+            formControlName="rejectReason"
+            [qimaInputSelectSize]="qimaInput.inputSize.LARGE"
+            [qimaInputSelectHasValidators]="true"
+            [qimaInputSelectPlaceholder]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.SELECT_REJECT_REASON' | translate"
+          >
+            <qima-menu>
+              <qima-menu-item-text
+                *ngFor="let option of rejectReasonOptions || []"
+                [qimaMenuItemTextLabel]="option.label"
+                [qimaMenuItemTextValue]="option.value"
+              ></qima-menu-item-text>
+            </qima-menu>
+          </qima-input-select>
+        </div>
+
+        <!-- Reject Detail Textarea -->
+        <div class="form-field">
+          <label class="form-label">
+            {{ 'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.REJECT_DETAIL_LABEL' | translate }}
+          </label>
+          <qima-input-textarea
+            formControlName="rejectDetail"
+            [qimaInputTextareaSize]="qimaInput.inputSize.LARGE"
+            [qimaInputTextareaHasValidators]="true"
+            [qimaInputTextareaMaxLength]="500"
+            [qimaInputTextareaPlaceholder]="'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.ENTER_REJECT_REASON' | translate"
+            [qimaInputTextareaRows]="4"
+            [class.with-other-error]="rejectForm.get('rejectDetail')?.invalid && rejectForm.get('rejectDetail')?.touched && isOtherSelected"
+          ></qima-input-textarea>
+
+          <!-- Custom Validation Error Message -->
+          <div
+            *ngIf="rejectForm.get('rejectDetail')?.invalid && rejectForm.get('rejectDetail')?.touched && isOtherSelected"
+            class="validation-error"
+          >
+            {{ 'QIMA-LABS.TEST_RESULT_APPROVAL_PREVIEW.REJECT_DETAIL_REQUIRED' | translate }}
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Dialog Footer -->
+    <div class="foot">
+      <qima-button
+        (qimaButtonClick)="onCancel()"
+        [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.SECONDARY"
+      ></qima-button>
+      <qima-button
+        (qimaButtonClick)="onSubmit()"
+        [qimaButtonIsLoading]="isLoading"
+        [qimaButtonLabel]="'COMMON.SUBMIT' | translate"
+        [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+        [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+        [qimaButtonIsDisabled]="isSubmitDisabled"
+      ></qima-button>
+    </div>
+  </app-dialog-common>
+</div>

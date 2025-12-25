@@ -1,0 +1,84 @@
+@import 'node_modules/@qima/ngx-qima/styles/qima-imports';
+
+@import 'apps/qima-labs/libs/src/lib/styles/app-imports';
+
+$dialog-padding: qima-pixels-to-em(36);
+
+.test-result-form {
+  @include flex-layout(column);
+
+  gap: qima-pixels-to-em($qima-spacing-m);
+  background-color: $qima-color-neutral-white;
+  width: calc(100vw - 2 * #{$dialog-padding});
+  height: calc(100vh - 2 * #{$dialog-padding} - #{qima-pixels-to-em(72)});
+  box-sizing: border-box;
+  padding-top: qima-pixels-to-em($qima-spacing-xl);
+
+  &__header {
+    @include flex-layout(row, between);
+  }
+
+  &__title {
+    @include qima-font-in-em(22, 400);
+
+    color: $qima-color-neutral-carbon;
+    display: inline-flex;
+    align-items: center;
+    gap: qima-pixels-to-em($qima-spacing-xs);
+  }
+
+  &__actions {
+    @include flex-layout(row, between);
+
+    gap: qima-pixels-to-em($qima-spacing-xs);
+    padding-right: qima-pixels-to-em($qima-spacing-l);
+  }
+
+  &__container {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  &__footer {
+    @include flex-layout(row, end, end);
+    @include qima-height(qima-pixels-to-em(48));
+
+    gap: qima-pixels-to-em($qima-spacing-xs);
+    bottom: 0;
+
+    &__right {
+      @include flex-layout(row, flex-end, center);
+
+      gap: qima-pixels-to-em($qima-spacing-xs);
+    }
+  }
+
+  .dialog__body {
+    border-bottom: 1px solid $qima-color-neutral-pearl;
+  }
+
+  .lock-badge {
+    @include qima-font(16px, 600);
+    @include flex-layout(row, center, center);
+
+    width: qima-pixels-to-em(24) !important;
+    height: qima-pixels-to-em(24) !important;
+    box-sizing: border-box;
+    padding: qima-pixels-to-em(2, 14);
+    border: qima-pixels-to-em(1, 14) solid rgba($qima-color-pool-500, 0.3);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 200ms ease;
+
+    &:hover {
+      background-color: rgba($qima-color-pool-500, 0.3);
+      border: qima-pixels-to-em(1, 14) solid transparent;
+    }
+
+    &__icon {
+      width: qima-pixels-to-em(16) !important;
+      height: qima-pixels-to-em(16) !important;
+      display: block;
+    }
+  }
+}

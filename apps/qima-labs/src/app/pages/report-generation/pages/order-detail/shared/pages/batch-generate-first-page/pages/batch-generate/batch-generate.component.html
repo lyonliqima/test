@@ -1,0 +1,68 @@
+<div class="batch-generate-container">
+  <div class="head-container">
+    <qima-tabs class="qima-tabs">
+      @for (tab of tabsData; track $index) {
+        <qima-tab
+          [qimaTabIsSelected]="tab.isSelected"
+          [qimaTabLabel]="tab.label | translate"
+          [qimaTabCanClose]="tabsData.length > 1"
+          (qimaTabClick)="onTabClick(tab, $index)"
+          (qimaTabClose)="onTabCloseClick(tab, $index)"
+        ></qima-tab>
+      }
+      <qima-tab-action
+        [qimaTabActionLabel]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.ADD_FIRST_PAGE' | translate"
+        [qimaTabActionIconName]="qimaIcon.iconName.ADD_CIRCLE"
+        (qimaTabActionClick)="qimaTabAddClick()"
+      ></qima-tab-action>
+    </qima-tabs>
+  </div>
+  <div class="main-content">
+    @if (currentFormGroup) {
+      <form
+        [formGroup]="currentFormGroup"
+        class="form-container"
+      >
+        <div class="form-field">
+          <label class="field-label">
+            {{ 'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.FORM_FIELDS.DESCRIPTION.LABEL' | translate }}
+          </label>
+          @if (descriptionControl) {
+            <qima-input-text
+              [formControl]="descriptionControl"
+              [qimaInputTextHasValidators]="true"
+              [qimaInputTextPlaceholder]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.OPERATE_FIRST_PAGE.FORM_FIELDS.DESCRIPTION.PLACEHOLDER' | translate"
+              [qimaInputTextSize]="qimaInput.inputSize.LARGE"
+            ></qima-input-text>
+          }
+        </div>
+        <div class="transfer-table-container">
+          <app-transfer-table
+            class="transfer-table"
+            [transferTableLeftSourceData]="transferTableLeftSourceData"
+            [transferTableRightSourceData]="transferTableRightSourceData"
+            [transferTableLeftColumns]="transferTableLeftColumns"
+            [transferTableRightColumns]="transferTableRightColumns"
+            [transferTableTargetTitle]="'QIMA-LABS.REPORT_GENERATION.ORDER_DETAIL.BATCH_GENERATE_FIRST_PAGE.SELECTED_TEST_LIST' | translate"
+            (transferTableRightDataChange)="onRightDataChange($event)"
+          ></app-transfer-table>
+        </div>
+      </form>
+    }
+  </div>
+  <div class="footer-container">
+    <qima-button
+      (qimaButtonClick)="onCancel()"
+      [qimaButtonLabel]="'COMMON.CANCEL' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.TERTIARY"
+    ></qima-button>
+    <qima-button
+      (qimaButtonClick)="onSubmit()"
+      [qimaButtonIsDisabled]="isSubmitDisabled"
+      [qimaButtonLabel]="'COMMON.CONFIRM' | translate"
+      [qimaButtonSize]="qimaButton.buttonSize.LARGE"
+      [qimaButtonStyle]="qimaButton.buttonStyle.PRIMARY"
+    ></qima-button>
+  </div>
+</div>
